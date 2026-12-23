@@ -24,7 +24,7 @@ test('vaidmenų skaičius 5–12 žaidėjų', () => {
   assert.throws(() => E.startGame(ids(4), 0));
 });
 
-test('pirma naktis: mafija susipažįsta, detektyvas tikrina, niekas nežūsta', () => {
+test('pirma naktis: mafija susipažįsta, detektyvas įtaria, niekas nežūsta', () => {
   let s = game(seven); const seen = [];
   while (s.stage !== 'day') { seen.push(s.stage); s = s.endsAt ? late(s) : E.command(s, 'next', {}, 0); }
   assert.deepEqual(seen, ['roles', 'sleep', 'mafiaMeet', 'mafiaMeetClose', 'detective', 'detectiveClose', 'dawn']);
@@ -78,12 +78,41 @@ test('balsavimas: dauguma, lygiosios, pakartotinės lygiosios', () => {
   assert.equal(late(r).stage, 'sleep');
 });
 
-test('detektyvo atsakymas slaptas ir teisingas', () => {
-  let s = until(game(seven), 'detective');
-  s = E.step(s, { p3: C('p1') }, 0);
-  assert.equal(s.stage, 'detectiveResult');
-  assert.equal(E.secretView(s, 'p3').checks[0].mafia, true);
-  assert.equal(E.secretView(s, 'p4').checks.length, 0);
+const suspecting = t => { const s = until(game(seven), 'detective'); return E.step(s, { p3: C(t) }, 0); };
+
+test('įtariamasis teisinasi, o jo likimą lemia tik detektyvas', () => {
+  let s = suspecting('p4');
+  assert.equal(s.stage, 'detectiveClose');
+  assert.equal(E.publicView(s, {}).suspect, null, 'naktį įtarimas neskelbiamas');
+  s = until(s, 'hearing');
+  assert.equal(E.publicView(s, {}).suspect, 'p4');
+  s = until(s, 'verdict');
+  assert.ok(!E.actors(s).includes('p4'));
+  assert.equal(E.step(s, { p3: C('jail') }, 0).stage, 'verdict', 'laukiama visų, kad detektyvas liktų slaptas');
+  const jail = E.step(s, all(s, u => (u === 'p3' ? 'jail' : 'free')), 0);
+  assert.equal(jail.stage, 'verdictResult');
+  assert.deepEqual(jail.dead.map(d => [d.uid, d.role, d.how]), [['p4', 'town', 'jail']]);
+  assert.equal(late(jail).stage, 'day');
+  const free = E.step(s, all(s, u => (u === 'p3' ? 'free' : 'jail')), 0);
+  assert.equal(free.alive.length, 7); assert.equal(free.news.uid, null);
+  assert.equal(E.command(s, 'next', { p0: C('jail') }, 0).alive.length, 7, 'detektyvui nenusprendus paleidžiama');
+});
+
+test('teisinimosi nėra, jei niekas neįtartas arba įtariamasis ar detektyvas žuvo', () => {
+  assert.equal(late(until(suspecting('none'), 'dawn')).stage, 'day');
+  for (const victim of ['p3', 'p4']) {
+    let s = until(until(game(seven), 'day'), 'mafia');
+    s = until(E.step(s, all(s, victim), 0), 'detective');
+    s = until(E.step(s, { p3: C('p4') }, 0), 'dawn');
+    assert.equal(s.news.uid, victim); assert.equal(late(s).stage, 'day');
+  }
+});
+
+test('uždarius paskutinį mafijos narį miestas laimi', () => {
+  let s = until(suspecting('p1'), 'verdict');
+  s = { ...s, alive: s.alive.filter(u => u !== 'p0') };
+  s = E.step(s, all(s, 'jail'), 0);
+  assert.equal(late(s).winner, 'town');
 });
 
 test('vieši duomenys neišduoda vaidmenų iki pabaigos', () => {
