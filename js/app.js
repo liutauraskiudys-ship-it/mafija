@@ -116,9 +116,6 @@ function game() {
       <p class="soft">Šioje partijoje: ${Object.keys(ROLES).filter(r => p.counts?.[r]).map(r => `${ROLES[r].name.toLowerCase()} ${p.counts[r]}`).join(', ')}.</p>
       ${sent ? `<p class="soft push">Laukiam kitų: ${p.done || 0} iš ${p.need}.</p>` : btn('ok', 'Įsiminiau', 'push')}
       ${sent ? control('next', 'Pradėti nelaukiant kitų', 'link') : ''}`];
-    case 'mafiaMeet':
-      if (role !== 'mafia') return shut();
-      return ['night', `<h1>Susipažinkite</h1><p>Mafija šioje partijoje:</p><ul class="people">${[N.uid, ...list(s.mates)].map(u => `<li><span>${name(u)}${u === N.uid ? ' (tu)' : ''}</span></li>`).join('')}</ul>${timer('small')}`];
     case 'mafia': {
       if (!targets.length) return shut();
       return ['night', `<h1>Rinkitės auką</h1><p>${team ? 'Susitarkite ženklais. Visi turite patvirtinti tą patį žaidėją.' : 'Pasirink ir patvirtink.'}</p>
@@ -175,7 +172,7 @@ function game() {
         ${btn('choose', 'Už nieką nebalsuoti', 'ghost', 'data-t="none"')}`];
     }
     case 'over': return [p.winner === 'mafia' ? 'poster' : 'day', `<p>Žaidimas baigtas</p><h1>Laimėjo ${p.winner === 'mafia' ? 'mafija' : 'miestas'}</h1>
-      <ul class="people">${list(p.order).map(u => `<li class="${list(p.alive).includes(u) ? '' : 'gone'}"><span>${name(u)}</span><span>${ROLES[p.roles[u]].name}</span></li>`).join('')}</ul>
+      <ul class="people">${list(p.order).map(u => `<li><span>${name(u)}${list(p.alive).includes(u) ? '' : ' <span role="img" aria-label="Iškrito">💀</span>'}</span><span>${ROLES[p.roles[u]].name}</span></li>`).join('')}</ul>
       <div class="stack push">${isHost() ? btn('again', 'Žaisti dar kartą') : '<p>Kūrėjas gali pradėti naują partiją.</p>'}${btn('leave', isHost() ? 'Uždaryti žaidimą' : 'Išeiti', 'link')}</div>`];
     default: return shut(); // sleep ir visi „užsimerkia“ etapai
   }

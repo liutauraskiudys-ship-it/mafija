@@ -1,5 +1,5 @@
 // Vedėjo balsas. Įrašai yra aplanke audio/, juos galima pakeisti savais.
-const LINES = ['roles', 'sleep', 'mafiaMeet', 'mafia', 'mafiaClose', 'doctor', 'doctorClose', 'doctors', 'doctorsClose',
+const LINES = ['roles', 'sleep', 'mafia', 'mafiaClose', 'doctor', 'doctorClose', 'doctors', 'doctorsClose',
   'detective', 'detectiveClose', 'detectives', 'detectivesClose',
   'dawnPeace', 'dawnDeath', 'hearing', 'verdict', 'jailed', 'freed', 'day', 'vote', 'tie', 'voteOut', 'voteNone', 'winTown', 'winMafia'];
 const player = new Audio();

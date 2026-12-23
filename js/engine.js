@@ -2,7 +2,7 @@
 // Variklį suka lobby kūrėjo telefonas.
 
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 2;
+export const VERSION = 3;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
@@ -17,7 +17,6 @@ export const ROLES = {
 // Kiek sekundžių trunka kiekvienas etapas. null: laukiama žaidėjų.
 export const SECONDS = {
   roles: null, sleep: 7,
-  mafiaMeet: 12, mafiaMeetClose: 5,
   mafia: 75, mafiaClose: 5,
   doctor: 45, doctorClose: 5,
   detective: 45, detectiveClose: 5,
@@ -104,11 +103,6 @@ function nextNight(s, after, now) {
   const from = nightOrder.indexOf(after) + 1;
   for (const role of nightOrder.slice(from)) {
     if (!aliveWith(s, role).length) continue;        // iškritusio vaidmens vedėjas nebekviečia
-    if (s.round === 1 && role === 'doctor') continue; // pirmą naktį niekas nežūsta
-    if (s.round === 1 && role === 'mafia') {
-      if (aliveWith(s, 'mafia').length < 2) continue;
-      return enter(s, 'mafiaMeet', now, 'mafiaMeet');
-    }
     return enter(s, role, now, role === 'mafia' ? role : call(s, role));
   }
   return dawn(s, now);
@@ -175,8 +169,7 @@ function advance(s, acts, now) {
   switch (s.stage) {
     case 'roles': return startNight(s, now);
     case 'sleep': return nextNight(s, null, now);
-    case 'mafiaMeet': return enter(s, 'mafiaMeetClose', now, 'mafiaClose');
-    case 'mafiaMeetClose': case 'mafiaClose': return nextNight(s, 'mafia', now);
+    case 'mafiaClose': return nextNight(s, 'mafia', now);
     case 'mafia': return enter(s, 'mafiaClose', now, 'mafiaClose', { night: { ...s.night, kill: agreed(s, acts, 'mafia') } });
     case 'doctor': return enter(s, 'doctorClose', now, call(s, 'doctor', 'Close'), { night: { ...s.night, saves: valid(s, acts, true) } });
     case 'doctorClose': return nextNight(s, 'doctor', now);
