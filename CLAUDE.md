@@ -7,6 +7,8 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Be App Store ir Google Play: puslapis per GitHub Pages, ryšys per Firebase (Realtime Database ir anoniminis prisijungimas). Firebase Hosting nenaudojamas.
 - Naktis klasikinė: visi užsimerkia, vedėjo balsas vaidmenis kelia paeiliui, kad mafija galėtų tartis ženklais. Siūlytas variantas „visi spaudžia vienu metu“ atmestas.
 - Iškritusiojo vaidmuo atskleidžiamas. Iškritusio daktaro ar detektyvo vedėjas nebekviečia.
+- Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o detektyvas jį paleidžia arba uždaro (iškrenta). Kad detektyvas liktų slaptas, sprendimo mygtukus spaudžia visi, bet lemia tik jo pasirinkimas (šią dalį pridėjo Claude).
+- Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai. Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
