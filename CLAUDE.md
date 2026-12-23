@@ -10,6 +10,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Detektyvas klasikinis: naktį patikrina žaidėją ir pamato „mafija“ arba „ne mafija“ (ne tikslų vaidmenį). Ryte apie tai nieko nerodoma. Buvo išbandytas viešas rytinis teisinimasis, bet jis išduodavo, ar detektyvas gyvas, todėl išimtas.
 - Septyniems: 2 mafijos, 1 detektyvas, 1 daktaras. Du daktarai atmesti, nes pakaitomis saugotų prisipažinusį detektyvą.
 - Mafijos susipažinimo nėra: bendrininkai matomi vaidmens kortelėje. Mafija žudo jau nuo pirmos nakties (jungiklis tam svarstytas ir atmestas).
+- Iš sportinės mafijos paimta: iškritusiojo paskutinis žodis (30 s) ir kandidatų pasiteisinimas per lygiąsias (po 30 s). Baigti anksčiau gali kalbantysis arba kūrėjas. Per antras lygiąsias niekas neiškrenta (Claude siūlymas).
 - Mažiausiai 4 žaidėjai. Dieną galima balsuoti „už nieką“.
 - Vedėjo balsas nesako „pažiūrėkite į telefonus“; rytas pradedamas „Visi atsikelia“.
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.

@@ -16,7 +16,8 @@ Kiek bus mafijos, daktarų ir detektyvų, prieš partiją nustato kūrėjas. Dak
 - **Daktaras** gali saugoti save, bet ne tą patį žmogų dvi naktis iš eilės. Keli daktarai saugo atskirai.
 - **Detektyvas** kasnakt patikrina vieną žaidėją ir tik savo telefone pamato, ar tai mafija. Dieną pats nusprendžia, ar apie tai sakyti. Keli detektyvai tikrina atskirai.
 - **Savo vaidmenį** pamatyti galima tik partijos pradžioje.
-- **Diena:** 3 minutės diskusijai, tada balsavimas. Galima nebalsuoti už nieką: jei tokių balsų bent tiek pat, kiek pirmaujančiojo, niekas neiškrenta. Per lygiąsias balsuojama dar kartą, per antras lygiąsias niekas neiškrenta.
+- **Diena:** 3 minutės diskusijai, tada balsavimas. Galima nebalsuoti už nieką: jei tokių balsų bent tiek pat, kiek pirmaujančiojo, niekas neiškrenta. Per lygiąsias kandidatai paeiliui teisinasi po 30 sekundžių ir balsuojama dar kartą, o per antras lygiąsias niekas neiškrenta.
+- **Paskutinis žodis:** nužudytas ar išbalsuotas žaidėjas dar gali kalbėti 30 sekundžių, jei partija tuo nesibaigė.
 - **Vaidmenys** parodomi tik partijos pabaigoje. Iki tol bendrininkus žino tik mafija. Vedėjas naktį kviečia ir iškritusį daktarą ar detektyvą: kurį laiką palaukia (kaskart skirtingai), lyg kas nors rinktųsi.
 - **Miestas laimi**, kai iškrenta visa mafija. **Mafija laimi**, kai jos lieka tiek pat, kiek kitų, arba daugiau.
 
