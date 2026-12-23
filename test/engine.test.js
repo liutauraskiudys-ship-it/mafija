@@ -262,7 +262,7 @@ test('mirties istorija ta pati visiems ir nesikartoja, kol neparodytos visos', (
     s = until({ ...s, roles: game(seven).roles }, 'mafia');
     s = until(E.step(s, all(s, 'p4'), 0), 'dawn');
     s = until(s, 'vote'); s = E.step(s, all(s, u => (u === 'p5' ? 'p6' : 'p5')), 0);
-    assert.equal(s.stage, 'voteResult'); assert.equal(s.endsAt, (E.SECONDS.voteResult + E.STORY_SECONDS) * 1000);
+    assert.equal(s.stage, 'voteResult'); assert.equal(s.endsAt, (E.SECONDS.voteResult + E.STORY_SECONDS.voteResult) * 1000);
     const pub = E.publicView(s, {}); assert.ok(!('tales' in pub));
     for (const d of pub.dead) { assert.ok(STORIES[d.how][d.story]); seen[d.how].push(d.story); }
     tales = JSON.parse(JSON.stringify(s.tales));
