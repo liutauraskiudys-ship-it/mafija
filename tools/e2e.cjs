@@ -10,7 +10,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
   const stale = new Set([6]); // šis telefonas pradeda su įsiminta sena versija
   const mk = async i => {
     const c = await b.newContext({ ...devices[i % 2 ? 'Pixel 7' : 'iPhone 13'] });  c.setDefaultTimeout(8000);
-    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 220)'); r.fulfill({ response: x, body: t }); });
+    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 350)'); r.fulfill({ response: x, body: t }); });
     const p = await c.newPage(); p.who = names[i];
     p.on('pageerror', e => errs.push(names[i] + ': ' + e)); p.on('console', m => m.type() === 'error' && errs.push(names[i] + ': ' + m.text()));
     p.on('dialog', d => d.accept()); return p;
@@ -72,7 +72,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     if (pub.stage === 'verdictResult') { log(pub.news.uid ? 'uždarytas ' + by(pub.news.uid).who : 'paleistas'); assert.equal(!!pub.news.uid, pub.round !== 1); await shot(P[1], '20-verdict-result' + pub.round); }
     if (pub.stage === 'dawn') { log('rytas', pub.round, pub.news.uid ? 'žuvo ' + by(pub.news.uid).who : 'niekas'); await shot(P[1], '12-dawn' + pub.round); }
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { if (p === det) { await p.click('[data-t=none]'); continue; } await choose(p, p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
+    if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
     if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round);
     if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); assert.equal(await host.locator('.people [aria-label=Iškrito]').count(), P.length - al.length); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
