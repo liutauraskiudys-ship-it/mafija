@@ -25,11 +25,14 @@ test('vaidmenų skaičius 4–12 žaidėjų', () => {
   assert.throws(() => E.startGame(ids(3), 0));
 });
 
-test('pirma naktis: mafija susipažįsta, detektyvas įtaria, niekas nežūsta', () => {
+test('pirma naktis: mafija jau gali žudyti, o daktaras saugoti', () => {
   let s = game(seven); const seen = [];
   while (s.stage !== 'day') { seen.push(s.stage); s = s.endsAt ? late(s) : E.command(s, 'next', {}, 0); }
-  assert.deepEqual(seen, ['roles', 'sleep', 'mafiaMeet', 'mafiaMeetClose', 'detective', 'detectiveClose', 'dawn']);
-  assert.equal(s.alive.length, 7);
+  assert.deepEqual(seen, ['roles', 'sleep', 'mafia', 'mafiaClose', 'doctor', 'doctorClose', 'detective', 'detectiveClose', 'dawn']);
+  s = until(game(seven), 'mafia');
+  assert.equal(s.round, 1);
+  assert.equal(until(E.step(s, all(s, 'p4'), 0), 'dawn').news.uid, 'p4');
+  assert.deepEqual(E.secretView(s, 'p0').mates, ['p1'], 'bendrininkus mafija mato be susipažinimo');
 });
 
 test('mafija turi sutarti ir patvirtinti', () => {
