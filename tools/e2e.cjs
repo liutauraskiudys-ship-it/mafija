@@ -1,6 +1,6 @@
 // Visos partijos testas: 7 naršyklės, Firebase emuliatorius, sukčiavimo bandymai. Paleidimas: npm run e2e
 const { chromium, devices } = require('playwright'); const fs = require('fs'); const path = require('path'); const http = require('http'); const assert = require('assert');
-const ROOT = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+const ROOT = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(new URL(q.url, 'http://x').pathname).replace(/[\\/]$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); }); }).listen(8123, '127.0.0.1');
 const OUT = __dirname + '/ekranai'; fs.mkdirSync(OUT, { recursive: true });
 const U = 'http://localhost:8123/?emu'; const names = ['Rūta', 'Jonas', 'Eglė', 'Žygimantas', 'Močiutė Ona', 'Šarūnas', 'Ąžuolas'];
@@ -36,9 +36,10 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
   // dublikatas
   const x = await mk(1); await x.goto(`${U}&k=${code}`); await x.fill('[name=name]', 'jonas'); await x.click('form button'); await x.waitForSelector('.error'); log('dublikatas:', await x.textContent('.error'));
   await host.evaluate(() => { window.played = []; const o = Audio.prototype.play; HTMLMediaElement.prototype.play = function () { window.played.push([this.muted]); return o.call(this); }; });
-  stale.clear(); await host.click('[data-act=start]');
+  let loads = 0; P.forEach(p => p.on('load', () => { loads++; })); const again = P[6].waitForEvent('load');
+  stale.clear(); await host.click('[data-act=start]'); await again;
   await P[6].waitForFunction(() => import('./js/engine.js').then(m => m.VERSION > 0)); log('sena versija persikrovė pati');
-  await Promise.all(P.map(p => p.waitForSelector('[data-hold]')));
+  await Promise.all(P.map(p => p.waitForSelector('[data-hold]'))); assert.equal(loads, 1, 'persikrauti turi tik senas telefonas ir tik kartą');
   const st = p => p.evaluate(async () => { const N = await import('./js/net.js'); const c = localStorage.getItem('mafija.room'); const [a, s] = await Promise.all([N.get(N.at(`rooms/${c}/public`)), N.get(N.at(`rooms/${c}/secret/${N.uid}`))]); return { uid: N.uid, pub: a.val(), sec: s.val() }; });
   const S = await Promise.all(P.map(st)); P.forEach((p, i) => { p.uid = S[i].uid; p.role = S[i].sec.role; }); log('vaidmenys', P.map(p => p.who + ':' + p.role).join(' '));
   const by = u => P.find(p => p.uid === u), maf = P.filter(p => p.role === 'mafia'), doc = P.find(p => p.role === 'doctor'), dets = P.filter(p => p.role === 'detective'), det = dets[0], town = P.filter(p => p.role === 'town');
