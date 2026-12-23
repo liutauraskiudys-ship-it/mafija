@@ -2,7 +2,7 @@
 // Variklį suka lobby kūrėjo telefonas.
 
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 9;
+export const VERSION = 10;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
