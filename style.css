@@ -3,18 +3,23 @@
 @font-face { font-family: SofiaX; src: url(fonts/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2); font-weight: 1 1000; unicode-range: U+0100-02FF, U+1E00-1EFF; }
 @font-face { font-family: SofiaX; src: url(fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2); font-weight: 1 1000; unicode-range: U+0000-00FF, U+2000-206F; }
 
-/* Nuotaika keičiasi su žaidimu: plakatas, diena, naktis. */
-body { --red: #b9241c; --ink: #11171c; --bg: #dbe4e6; --fg: var(--ink); --soft: #4b5a61; --line: #a9b8bc; --card: #eef3f3; --btn: var(--ink); --btnfg: #fff; }
-body[data-mood=poster] { --bg: var(--red); --fg: #fff; --soft: #ffe1dc; --line: #e2867f; --card: #9b1a13; --btn: var(--ink); }
-body[data-mood=night] { --bg: #0b0f12; --fg: #e8eef0; --soft: #93a3aa; --line: #2f3b42; --card: #161d22; --btn: #e8eef0; --btnfg: var(--ink); }
-body[data-mood=shut] { --bg: #000; --fg: #5d6a70; --soft: #5d6a70; --line: #1b2226; --card: #0b0f12; }
+/* Nuotaika keičiasi su žaidimu: tas pats miestas vakare, naktį ir ryte. Piešiniai: tools/art.py */
+body { --red: #c8281e; --ink: #2a0f0d; --bg: #ffd9b8; --fg: #2a0f0d; --soft: #6a3527; --line: #e0a07d; --card: #fff4e8;
+  --btn: #2a0f0d; --btnfg: #fff; --edge: #0f0302; --off: #9a7462; --offfg: #fff;
+  --sky: linear-gradient(#ffe9d0, #ffc8a0); --city: url(art/day.svg); }
+body[data-mood=poster], body[data-mood=home] { --bg: #a81a16; --fg: #fff; --soft: #ffd9cf; --line: #d95a48; --card: #7d1310;
+  --btn: #240505; --edge: #0d0101; --off: #5f1512; --offfg: #dba79f; --sky: linear-gradient(#a81a16, #d43a27); --city: url(art/dusk-plain.svg); }
+body[data-mood=night] { --bg: #0a0d1f; --fg: #e6eaf7; --soft: #9aa5c6; --line: #2c3558; --card: #171d38;
+  --btn: #e6eaf7; --btnfg: #0d1126; --edge: #8d97bd; --off: #5f6785; --offfg: #0d1126; --sky: linear-gradient(#080b1a, #141a38); --city: url(art/night.svg); }
+body[data-mood=shut] { --bg: #000; --fg: #66718e; --soft: #66718e; --line: #1b2226; --card: #0b0f12; --sky: linear-gradient(#000, #000); --city: none; }
 
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--bg); color: var(--fg); font: 500 18px/1.4 Sofia, system-ui, sans-serif; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
-main { max-width: 480px; min-height: 100dvh; margin: auto; display: flex; flex-direction: column; gap: 20px;
+body { background: var(--bg); color: var(--fg); font: 500 18px/1.4 Sofia, system-ui, sans-serif; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--city) bottom center / auto min(44vh, 340px) repeat-x, var(--sky); }
+main { max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: auto; display: flex; flex-direction: column; gap: 22px;
   padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
-h1, h2, .code, .timer { font-family: SofiaX, Impact, sans-serif; font-weight: 900; text-transform: uppercase; line-height: .9; text-wrap: balance; overflow-wrap: anywhere; }
+h1, h2, .code, .timer, .mast { font-family: SofiaX, Impact, sans-serif; font-weight: 900; text-transform: uppercase; line-height: .9; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { font-size: clamp(52px, 17vw, 84px); padding-top: .08em; }
 h1.logo { font-size: clamp(96px, 35vw, 180px); line-height: .8; margin: 2vh 0 0 -.03em; white-space: nowrap; }
 h2 { font-size: 30px; }
@@ -25,60 +30,107 @@ p { max-width: 36ch; }
 .row { display: flex; gap: 12px; }
 .row > * { flex: 1; }
 
-button, input { font: inherit; color: inherit; border-radius: 6px; }
-button { cursor: pointer; min-height: 56px; padding: 12px 18px; border: 2px solid var(--btn); background: var(--btn); color: var(--btnfg); font-weight: 750; touch-action: manipulation; }
-button.ghost { background: none; border-color: var(--line); color: var(--fg); }
-button.link { background: none; border: 0; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 8px; align-self: center; }
-button:disabled { opacity: .45; cursor: default; }
+button, input { font: inherit; color: inherit; border: 0; border-radius: 14px; }
+button { cursor: pointer; min-height: 58px; padding: 12px 18px; background: var(--btn); color: var(--btnfg); font-weight: 750; touch-action: manipulation;
+  box-shadow: 0 4px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
+button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge); }
+button:disabled { background: var(--off); color: var(--offfg); box-shadow: none; cursor: default; }
+button.ghost { background: var(--card); color: var(--fg); box-shadow: inset 0 0 0 2px var(--line); }
+button.link { background: none; box-shadow: none; transform: none; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 8px; align-self: center; }
+button small { display: block; font-weight: 500; font-size: 15px; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 label { display: block; font-weight: 700; }
-input { display: block; width: 100%; height: 56px; margin-top: 6px; padding: 0 14px; background: #fff; color: #11171c; border: 2px solid #11171c; font-size: 20px; }
+input { display: block; width: 100%; height: 56px; margin-top: 6px; padding: 0 14px; background: #fff; color: #2a0f0d; box-shadow: inset 0 0 0 2px #2a0f0d; font-size: 20px; -webkit-appearance: none; appearance: none; }
 input.codein { text-transform: uppercase; letter-spacing: .2em; font-weight: 800; }
 hr { border: 0; border-top: 2px solid var(--line); }
-.error { background: #fff; color: #8f150e; padding: 12px 14px; border-radius: 6px; font-weight: 700; }
+.error { background: #fff; color: #8f150e; padding: 12px 14px; border-radius: 14px; font-weight: 700; }
 
-.code { font-size: clamp(90px, 32vw, 150px); letter-spacing: .03em; }
-.qr { background: #fff; padding: 12px; border-radius: 6px; width: 172px; align-self: flex-start; }
+/* Pradžia: miestas su mafijozu, o forma stovi ant tamsios žemės */
+[data-mood=home] { --city: none; }
+[data-mood=home] main { gap: 0; padding-bottom: 0; }
+[data-mood=home] h1 { position: relative; z-index: 1; margin-top: 0; text-shadow: 0 5px 0 #6d0f0c; }
+.scene { flex: 1; min-height: 145px; margin: -34px calc(50% - 50vw) 0; background: url(art/dusk.svg) bottom center / cover no-repeat; }
+.ground { background: #4a0a0a; box-shadow: 0 0 0 100vmax #4a0a0a; clip-path: inset(0 -100vmax -100vmax); padding: 18px 0 max(24px, env(safe-area-inset-bottom)); }
+.ground hr { border-color: #842019; }
+.ground button { background: #e33a29; box-shadow: 0 4px 0 #8b1510; }
+.ground button.ghost { background: none; box-shadow: inset 0 0 0 2px #c9584a; }
+.ground a { text-align: center; color: #ffd9cf; padding: 8px; }
+
+/* Laukiamasis */
+.ticket { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #fff4e8; color: #2a0f0d; border-radius: 18px; padding: 18px; box-shadow: 0 6px 0 #6d0f0c; }
+.ticket h2 { font-size: 22px; color: #8a3a2c; }
+.code { font-size: clamp(64px, 21vw, 96px); letter-spacing: .03em; padding-top: .06em; white-space: nowrap; }
+.qr { flex: none; width: 122px; padding: 6px; background: #fff; border-radius: 14px; }
 .qr svg { display: block; width: 100%; height: auto; }
-
-.people { list-style: none; padding: 0; border-top: 2px solid var(--line); }
-.people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.people li > :first-child { font-weight: 700; overflow-wrap: anywhere; }
-.people .off { opacity: .55; }
-.people button { min-height: 44px; padding: 4px 8px; margin: -4px 0; }
-.evil { color: var(--red); font-weight: 800; }
-[data-mood=night] .evil { color: #ff8379; }
-
-.out { background: var(--red); color: #fff; padding: 20px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
-.out p { font-weight: 700; }
-.tally { list-style: none; padding: 0; margin-top: 10px; border-top: 2px solid var(--line); }
-.tally li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.tally .count { flex: none; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 6px; background: var(--card); font-size: 26px; font-weight: 800; }
-.tally .top .count { background: var(--red); color: #fff; }
-
-.roles { list-style: none; padding: 0; margin-top: 6px; border-top: 2px solid var(--line); }
+.panel { background: var(--card); border-radius: 18px; padding: 16px 16px 6px; }
+.panel > .link { width: 100%; }
+.roles { list-style: none; padding: 0; margin-top: 6px; }
 .roles li { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .roles li > span { flex: 1; font-weight: 700; }
 .roles small { display: block; font-weight: 500; font-size: 15px; color: var(--soft); }
 .roles b { width: 40px; text-align: center; font-size: 24px; font-variant-numeric: tabular-nums; }
 .roles li:last-child b { margin-right: 56px; }
-.step { width: 48px; min-height: 48px; padding: 0; font-size: 26px; line-height: 1; }
-button small { display: block; font-weight: 500; font-size: 15px; }
+.step { width: 48px; min-height: 48px; padding: 0; font-size: 26px; line-height: 1; background: var(--fg); color: var(--card); box-shadow: none; }
+.step:disabled { background: var(--line); color: var(--card); }
 
-.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.picks button { background: var(--card); color: var(--fg); border-color: var(--line); min-height: 68px; padding: 8px 12px; text-align: left; overflow-wrap: anywhere; line-height: 1.2; }
-.picks button[aria-pressed=true] { background: var(--red); border-color: var(--red); color: #fff; }
-.picks small { display: block; font-weight: 500; font-size: 15px; }
+/* Žaidėjai */
+.people { list-style: none; background: var(--card); border-radius: 18px; padding: 4px 16px; }
+.panel .people { margin-top: 6px; padding: 0; }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.people li:last-child, .roles li:last-child, .tally li:last-child { border-bottom: 0; }
+.people li > :first-child { font-weight: 700; overflow-wrap: anywhere; }
+.people .off { opacity: .55; }
+.people button { min-height: 44px; padding: 4px 8px; margin: -4px 0; }
+.who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.av { flex: none; width: 36px; height: 36px; padding-top: 2px; border-radius: 50%; display: inline-grid; place-content: center; background: var(--c); color: #fff; font: 900 21px/1 SofiaX, Impact, sans-serif; }
+.av.none { background: #a8654a; }
+.gone .av { background: #8f8580; }
+.gone .who > span { opacity: .65; }
+[data-mood=night] .av { filter: brightness(.8); }
 
-.timer { font-size: 110px; font-variant-numeric: tabular-nums; }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.picks button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 68px; padding: 10px; background: var(--card); color: var(--fg); text-align: left; line-height: 1.2; box-shadow: inset 0 0 0 2px var(--line); }
+.picks .av { width: 30px; height: 30px; font-size: 18px; }
+.picks button > span { min-width: 0; overflow-wrap: anywhere; }
+.picks button[aria-pressed=true] { background: var(--red); color: #fff; box-shadow: 0 0 0 3px var(--fg); }
+
+.timer { font-size: 132px; font-variant-numeric: tabular-nums; }
 .timer.small { font-size: 44px; color: var(--soft); }
 
-.hold { background: var(--ink); border-color: var(--ink); color: #fff; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
-[data-mood=night] .hold, [data-mood=shut] .hold { border-color: var(--line); }
-.hold { min-height: 300px; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
-.hold h2 { font-size: 64px; }
+/* Vaidmens kortelė: visiems vienoda, kad iš tolo nieko neišduotų */
+.hold { min-height: clamp(278px, 40vh, 340px); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; color: #fff; text-align: left;
+  border: 10px solid #fff4e8; border-radius: 22px; box-shadow: 0 8px 0 #03040b;
+  background: url(art/hat.svg) 50% 16% / 104px no-repeat, repeating-linear-gradient(45deg, #a81a16 0 14px, #9b1713 14px 28px);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.hold:active:not(:disabled) { transform: none; box-shadow: 0 8px 0 #03040b; }
+.hold.open { background: #171d38; }
+.hold h2 { font-size: clamp(40px, 13vw, 54px); margin-bottom: 8px; }
+.hold.open h2 { font-size: 64px; margin: 0; }
 .hold span, .hold h2 { display: block; pointer-events: none; }
 .hold span { font-weight: 500; }
 
 .shut { flex: 1; display: grid; place-content: center; text-align: center; gap: 12px; }
-#banner { position: sticky; top: 0; z-index: 2; background: #ffd23e; color: #11171c; font-weight: 700; text-align: center; padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+[data-mood=shut] .shut::before { content: ''; width: 120px; height: 70px; margin: 0 auto 8px; background: url(art/eye.svg) center / contain no-repeat; }
+
+/* Rytinis laikraštis */
+.paper { background: #fffaf2; padding: 18px 18px 22px; border-radius: 4px; box-shadow: 0 10px 0 rgba(120, 45, 25, .28); transform: rotate(-1.4deg); display: flex; flex-direction: column; gap: 12px; }
+.mast { font-size: 30px; line-height: 1; text-align: center; border: solid var(--ink); border-width: 3px 0; padding: 8px 0 5px; max-width: none; }
+.paper h1 { font-size: clamp(52px, 16vw, 78px); }
+.paper.death h1 { color: var(--red); }
+.pic { height: 150px; background: url(art/paper.svg) bottom center / cover; }
+.lines { height: 58px; background: repeating-linear-gradient(#d9c7b8 0 4px, transparent 4px 13px); -webkit-mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%); }
+
+/* Balsavimo rezultatas ir pabaiga */
+.out { background: var(--red); color: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 6px 0 #7d1310; display: flex; flex-direction: column; gap: 10px; }
+.out p { font-weight: 700; }
+.tally { list-style: none; background: var(--card); border-radius: 18px; padding: 4px 16px; margin-top: 10px; }
+.tally li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.count { font: 900 34px/1 SofiaX, Impact, sans-serif; }
+.bar { grid-column: 2 / 4; height: 10px; border-radius: 5px; background: #a8654a; }
+.top .count { color: var(--red); }
+.top .bar { background: var(--red); }
+.boss { height: 230px; margin: -10px 0 -22px; background: url(art/man.svg) bottom center / contain no-repeat; }
+
+#banner { position: sticky; top: 0; z-index: 2; background: #ffd23e; color: #2a0f0d; font-weight: 700; text-align: center; padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+@media (max-width: 385px) { .picks button { font-size: 16px; gap: 8px; padding: 8px; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

@@ -17,6 +17,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai tikrina, o keli daktarai saugo atskirai (šias dalis pridėjo Claude).
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai („Civilis“ išbandytas ir atmestas). Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
+- Dizainas (vartotojo patvirtintas palyginus su senu): fone tas pats senamiestis vakare (laukiant), naktį ir ryte, žuvusįjį praneša laikraštis „Miesto rytas“. Žaidėjo spalva parenkama pagal eilę, su vaidmeniu nesusijusi. „Užsimerk“ ekranas lieka juodas, kad nešviestų.
 - Po balsavimo rodomas tik balsų skaičius. Kas už ką balsavo, nerodoma ir į `public` nesiunčiama (vartotojo sprendimas).
 
 ## Būsena (2026-12-23)

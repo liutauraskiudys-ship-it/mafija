@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mafija</title>
 <meta name="description" content="Mafijos žaidimas šeimai: telefonas atstoja vedėją.">
-<meta name="theme-color" content="#b9241c">
+<meta name="theme-color" content="#a81a16">
 <meta name="apple-mobile-web-app-title" content="Mafija">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>body { background: #b9241c; }</style>
+<style>body { background: #a81a16; }</style>
 </head>
 <body data-mood="poster">
 <div id="banner" role="status" hidden></div>
@@ -19,6 +19,8 @@
 // Naršyklė failus laiko įsiminusi iki 10 min., todėl prieš paleidžiant paklausiam, ar nėra naujesnių.
 // Kitaip vienas telefonas žaistų pagal seną versiją, o kiti pagal naują.
 const files = ['style.css', 'vendor/lib.js', ...['app', 'config', 'engine', 'host', 'net', 'voice'].map(f => `js/${f}.js`)];
+// Piešinius parsisiunčiam iš karto, kad keičiantis ekranui fonas nevėluotų.
+window.art = ['dusk', 'dusk-plain', 'night', 'day', 'paper', 'man', 'hat', 'eye'].map(n => Object.assign(new Image(), { src: `art/${n}.svg` }));
 Promise.all(files.map(f => fetch(f, { cache: 'no-cache' }).catch(() => {}))).then(() => {
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'style.css' });
   css.onload = css.onerror = () => import('./js/app.js');

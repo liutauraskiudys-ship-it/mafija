@@ -40,6 +40,7 @@ Repozitorijoje: *Settings* → *Pages* → *Deploy from a branch* → `main`, `/
 
 - `js/engine.js` – taisyklės ir etapų trukmės (`SECONDS`), vaidmenys (`ROLES`, `suggested`, `roleProblem`)
 - `js/host.js` – vedėjas, veikia tik kūrėjo telefone
+- `art/` – miesto piešiniai fonui, kuriami su `tools/art.py`
 - `js/net.js` – Firebase ryšys, `js/app.js` – ekranai, `js/voice.js` – balsas
 - `audio/` – vedėjo frazės. Galima pakeisti savo įrašais tais pačiais failų pavadinimais.
 - `tools/` – testas, balso generavimas ir bibliotekos surinkimas

@@ -1,7 +1,7 @@
 {
   "name": "Mafija", "short_name": "Mafija", "lang": "lt",
   "start_url": "./", "display": "standalone",
-  "background_color": "#b9241c", "theme_color": "#b9241c",
+  "background_color": "#a81a16", "theme_color": "#a81a16",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
