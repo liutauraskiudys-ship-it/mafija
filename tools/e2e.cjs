@@ -61,9 +61,8 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     const { pub } = await st(P[1]); if (!pub) break; if (pub.key === cur) { await new Promise(r => setTimeout(r, 120)); continue; }
     cur = pub.key; seen.push(pub.stage); const al = pub.alive, A = l => l.filter(p => al.includes(p.uid)); await new Promise(r => setTimeout(r, 250));
     if (pub.stage === 'sleep' && pub.round === 1) await shot(P[2], '06-sleep');
-    if (pub.stage === 'mafiaMeet') await shot(maf[0], '07-meet');
     if (pub.stage === 'mafia') { target = A(town)[0]?.uid || A([doc, det])[0].uid; const m = A(maf); await choose(m[0], target); if (m[1]) { await m[1].waitForSelector('.picks small'); await shot(m[1], '08-mafia'); await shot(town[0], '09-town-night'); await choose(m[1], target); await m[1].click('[data-act=confirm]'); } await m[0].click('[data-act=confirm]'); }
-    if (pub.stage === 'doctor') { const { sec } = await st(doc); await shot(doc, '10-doctor'); await choose(doc, list(sec.targets)[pub.round === 2 ? list(sec.targets).indexOf(target) : 0]); await doc.click('[data-act=confirm]'); }
+    if (pub.stage === 'doctor') { const { sec } = await st(doc); await shot(doc, '10-doctor'); await choose(doc, list(sec.targets)[pub.round === 1 ? list(sec.targets).indexOf(target) : 0]); await doc.click('[data-act=confirm]'); }
     if (pub.stage === 'detective') {
       if (pub.round === 2) for (const d of dets) await d.click('[data-t=none]');
       else { const t = (pub.round === 1 ? maf[0] : maf[1]).uid; await choose(det, t); await dets[1].waitForSelector('.picks small'); await shot(dets[1], '11-detective'); await choose(dets[1], t); for (const d of dets) await d.click('[data-act=confirm]'); }
@@ -75,7 +74,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
     if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { if (p === det) { await p.click('[data-t=none]'); continue; } await choose(p, p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
     if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round);
-    if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
+    if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); assert.equal(await host.locator('.people [aria-label=Iškrito]').count(), P.length - al.length); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
   log(seen.join(' '));
   await host.click('[data-act=again]'); await P[2].waitForSelector('.code'); log('grįžta į lobby');

@@ -10,7 +10,6 @@ from piper import PiperVoice, SynthesisConfig
 L={
 'roles':'Pasižiūrėkite savo vaidmenį. Niekam jo nerodykite.',
 'sleep':'Miestas užmiega. Visi užsimerkia.',
-'mafiaMeet':'Mafija atsimerkia ir susipažįsta.',
 'mafia':'Mafija atsimerkia ir renkasi auką.',
 'mafiaClose':'Mafija užsimerkia.',
 'doctor':'Daktaras atsimerkia ir renkasi, ką saugoti.',
