@@ -1,8 +1,10 @@
 // Žaidimo taisyklės. Grynos funkcijos be tinklo ir ekrano, kad būtų lengva testuoti.
 // Variklį suka lobby kūrėjo telefonas.
 
+import { STORIES } from './stories.js';
+
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 10;
+export const VERSION = 11;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
@@ -23,6 +25,8 @@ export const SECONDS = {
   detective: 45, detectiveResult: 6, detectiveClose: 4,
   dawn: 9, lastWord: 30, day: 180, vote: null, voteResult: 16, defend: 30, over: null,
 };
+// Tiek ilgiau rodomas rytas ir balsavimo rezultatas, kai yra mirties istorija, kad visi spėtų perskaityti.
+export const STORY_SECONDS = 7;
 
 // Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
 export const suggested = n => ({ mafia: n <= 6 ? 1 : n <= 9 ? 2 : 3, doctor: 1, detective: 1 });
@@ -50,7 +54,7 @@ export function shuffle(list, random) {
 
 const cryptoRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
-export function startGame(uids, now, counts = suggested(uids.length), random = cryptoRandom) {
+export function startGame(uids, now, counts = suggested(uids.length), random = cryptoRandom, tales = {}) {
   if (uids.length < MIN_PLAYERS || uids.length > MAX_PLAYERS) throw new Error('Netinkamas žaidėjų skaičius');
   const problem = roleProblem(counts, uids.length);
   if (problem) throw new Error(problem);
@@ -60,6 +64,7 @@ export function startGame(uids, now, counts = suggested(uids.length), random = c
     order: uids, counts: { ...counts, town: townCount(counts, uids.length) }, roles: Object.fromEntries(uids.map((u, i) => [u, deck[i]])),
     alive: [...uids], dead: [], lastSaved: {},
     night: {}, checks: {}, vote: null, news: null, winner: null,
+    tales, // dar nerodytų istorijų eilė: iš partijos į partiją nesikartoja, kol neparodytos visos
   };
   return enter(s, 'roles', now, 'roles');
 }
@@ -68,7 +73,7 @@ export const aliveWith = (s, role) => s.alive.filter(u => s.roles[u] === role);
 export const stageKey = s => `${s.id}-${s.seq}`;
 
 function enter(s, stage, now, voice = null, extra = {}) {
-  const sec = SECONDS[stage];
+  const sec = SECONDS[stage] && SECONDS[stage] + (extra.news?.uid ? STORY_SECONDS : 0);
   return { ...s, skipAt: null, speaker: null, ...extra, stage, voice, seq: s.seq + 1, endsAt: sec ? now + sec * 1000 : null };
 }
 
@@ -117,10 +122,14 @@ function nextNight(s, after, now) {
   return dawn(s, now);
 }
 
-const kill = (s, uid, how) => ({
-  ...s, alive: s.alive.filter(u => u !== uid),
-  dead: [...s.dead, { uid, role: s.roles[uid], how, round: s.round }],
-});
+function kill(s, uid, how) {
+  const all = STORIES[how], left = (s.tales?.[how] || []).filter(i => i < all.length);
+  const [story, ...rest] = left.length ? left : shuffle([...all.keys()], cryptoRandom);
+  return {
+    ...s, alive: s.alive.filter(u => u !== uid), tales: { ...s.tales, [how]: rest },
+    dead: [...s.dead, { uid, role: s.roles[uid], how, round: s.round, story }],
+  };
+}
 
 function dawn(s, now) {
   const { kill: victim, saves = {} } = s.night;

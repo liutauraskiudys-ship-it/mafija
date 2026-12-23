@@ -3,6 +3,11 @@ import * as E from './engine.js';
 import { at, get, update, onValue, serverNow } from './net.js';
 import { say } from './voice.js';
 
+// Kurios mirties istorijos dar nerodytos, prisimena kūrėjo telefonas.
+const TALES = 'mafija.tales';
+const loadTales = () => { try { return JSON.parse(localStorage.getItem(TALES)) || {}; } catch { return {}; } };
+const saveTales = t => { try { localStorage.setItem(TALES, JSON.stringify(t)); } catch { /* privatus langas */ } };
+
 export async function runHost(code) {
   const room = at('rooms/' + code);
   const saved = await get(at(`rooms/${code}/engine`));
@@ -32,7 +37,7 @@ export async function runHost(code) {
     if (next === s) return;
     const fresh = !s || next.seq !== s.seq || next.id !== s.id;
     s = next; listen(); publish();
-    if (fresh) say(s.voice);
+    if (fresh) { say(s.voice); if (s.news?.uid) saveTales(s.tales); }
   }
 
   const tick = () => { if (s && !stopped) become(E.step(s, acts, serverNow())); };
@@ -40,7 +45,7 @@ export async function runHost(code) {
   listen(); publish();
 
   return {
-    start: (uids, counts) => update(room, { actions: null }).then(() => become(E.startGame(uids, serverNow(), counts))),
+    start: (uids, counts) => update(room, { actions: null }).then(() => become(E.startGame(uids, serverNow(), counts, undefined, loadTales()))),
     command: cmd => s && become(E.command(s, cmd, acts, serverNow())),
     reset() {
       s = null; sent = ''; listen(); say(null);

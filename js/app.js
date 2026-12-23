@@ -1,6 +1,7 @@
 // Ekranai ir mygtukai.
 import * as N from './net.js';
 import { ROLES, suggested, townCount, roleProblem, MIN_PLAYERS, MAX_PLAYERS, VERSION } from './engine.js';
+import { STORIES } from './stories.js';
 import { runHost } from './host.js';
 import * as V from './voice.js';
 import { qrcode } from '../vendor/lib.js';
@@ -29,6 +30,7 @@ const lobbyOrder = () => Object.entries(room.players || {}).sort((a, b) => a[1].
 const COLORS = ['#2f6fb0', '#a8700c', '#3c8a5a', '#8b4fa3', '#c2541f', '#23807f', '#b0447a', '#5f7030', '#6a5acd', '#97502b', '#46748f', '#857219'];
 const av = u => (u === 'none' ? '<i class="av none" aria-hidden="true">–</i>'
   : `<i class="av" aria-hidden="true" style="--c:${COLORS[Math.max(0, list(room.pub?.order || lobbyOrder()).indexOf(u)) % 12]}">${esc([...(room.players?.[u]?.name || '?')][0].toUpperCase())}</i>`);
+const story = d => `<p class="story">${(STORIES[d.how]?.[d.story] || '').replaceAll(' –', '\u00a0–')}</p>`;
 const timer = (small = '') => (room.pub.endsAt ? `<div class="timer ${small}" data-timer role="timer"></div>` : '');
 const btn = (act, text, cls = '', attr = '') => `<button type="button" class="${cls}" data-act="${act}" ${attr}>${text}</button>`;
 
@@ -137,7 +139,7 @@ function game() {
     }
     case 'dawn': {
       const out = list(p.dead).find(d => d.uid === p.news?.uid);
-      return ['day', `<div class="paper ${out ? 'death' : ''}"><p class="mast">Miesto rytas</p>${out ? `<p>Šiąnakt žuvo</p><h1>${name(out.uid)}</h1>` : '<h1>Šiąnakt niekas nežuvo</h1>'}<div class="pic"></div><div class="lines"></div></div>`];
+      return ['day', `<div class="paper ${out ? 'death' : ''}"><p class="mast">Miesto rytas</p>${out ? `<p>Šiąnakt žuvo</p><h1>${name(out.uid)}</h1>${story(out)}` : '<h1>Šiąnakt niekas nežuvo</h1>'}<div class="pic"></div>${out ? '' : '<div class="lines"></div>'}</div>`];
     }
     case 'lastWord': case 'defend': {
       const last = p.stage === 'lastWord';
@@ -148,7 +150,7 @@ function game() {
     }
     case 'voteResult': {
       const n = p.news || {}, out = list(p.dead).find(d => d.uid === n.uid);
-      const title = out ? `<div class="out"><p>Išbalsuotas žaidėjas</p><h1>${name(out.uid)}</h1></div>`
+      const title = out ? `<div class="out"><p>Išbalsuotas žaidėjas</p><h1>${name(out.uid)}</h1>${story(out)}</div>`
         : n.tie ? `<h1>Lygiosios</h1><p>Prieš antrą balsavimą teisinsis: ${list(n.tie).map(name).join(', ')}.</p>` : `<h1>Niekas neiškrito</h1><p>${n.skip ? 'Miestas nusprendė nieko neišvaryti.' : 'Miestas nesutarė.'}</p>`;
       const rows = Object.entries(n.tally || {}).sort((a, b) => b[1] - a[1]);
       return ['day', `${title}${rows.length ? `<div><h2>Balsai</h2><ul class="tally">${rows.map(([u, k]) => `<li class="${u === n.uid ? 'top' : ''}">
