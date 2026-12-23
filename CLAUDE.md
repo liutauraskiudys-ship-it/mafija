@@ -17,7 +17,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), civiliai yra likę žaidėjai. Keli detektyvai tikrina, o keli daktarai saugo atskirai (šias dalis pridėjo Claude).
 - Kol kas tik mafija, daktaras, detektyvas ir civiliai (buvo „Miestietis“, vartotojui skambėjo keistai). Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
-- Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
+- Po balsavimo rodomas tik balsų skaičius. Kas už ką balsavo, nerodoma ir į `public` nesiunčiama (vartotojo sprendimas).
 
 ## Būsena (2026-12-23)
 - [x] Žaidimas parašytas, `npm test` ir visos partijos testas (`npm run e2e`) praeina.
