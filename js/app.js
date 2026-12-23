@@ -135,10 +135,17 @@ function game() {
       const out = list(p.dead).find(d => d.uid === p.news?.uid);
       return ['day', out ? `<p>Šiąnakt žuvo</p><h1>${name(out.uid)}</h1>` : '<h1>Šiąnakt niekas nežuvo</h1>'];
     }
+    case 'lastWord': case 'defend': {
+      const last = p.stage === 'lastWord';
+      if (p.speaker === N.uid) return ['day', `<p>${last ? 'Tu iškritai' : 'Balsai pasidalijo po lygiai'}</p><h1>${last ? 'Tavo paskutinis žodis' : 'Pasiteisink'}</h1>${timer()}
+        <p>${last ? 'Pasakyk, ką įtari. Vėliau nieko nebeišduok.' : 'Įtikink kitus, kad nesi mafija. Tada visi balsuos dar kartą.'}</p>${btn('ok', 'Baigiau', 'push', sent ? 'disabled' : '')}`];
+      return ['day', `<p>${last ? 'Paskutinis žodis' : 'Teisinasi'}</p><h1>${name(p.speaker)}</h1>${timer()}<p>Išklausykite nepertraukdami.</p>
+        <div class="push">${control('next', 'Tęsti nelaukiant', 'link')}</div>`];
+    }
     case 'voteResult': {
       const n = p.news || {}, out = list(p.dead).find(d => d.uid === n.uid);
       const title = out ? `<div class="out"><p>Išbalsuotas žaidėjas</p><h1>${name(out.uid)}</h1></div>`
-        : n.tie ? `<h1>Lygiosios</h1><p>Balsuosite dar kartą: ${list(n.tie).map(name).join(', ')}.</p>` : `<h1>Niekas neiškrito</h1><p>${n.skip ? 'Miestas nusprendė nieko neišvaryti.' : 'Miestas nesutarė.'}</p>`;
+        : n.tie ? `<h1>Lygiosios</h1><p>Prieš antrą balsavimą teisinsis: ${list(n.tie).map(name).join(', ')}.</p>` : `<h1>Niekas neiškrito</h1><p>${n.skip ? 'Miestas nusprendė nieko neišvaryti.' : 'Miestas nesutarė.'}</p>`;
       const by = {};
       for (const [who, whom] of Object.entries(n.ballots || {})) (by[whom] ??= []).push(who);
       const rows = Object.entries(by).sort((a, b) => b[1].length - a[1].length);

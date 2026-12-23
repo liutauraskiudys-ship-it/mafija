@@ -2,7 +2,7 @@
 // Variklį suka lobby kūrėjo telefonas.
 
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 5;
+export const VERSION = 6;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
@@ -21,7 +21,7 @@ export const SECONDS = {
   mafia: 75, mafiaClose: 4,
   doctor: 45, doctorClose: 4,
   detective: 45, detectiveResult: 6, detectiveClose: 4,
-  dawn: 9, day: 180, vote: null, voteResult: 16, over: null,
+  dawn: 9, lastWord: 30, day: 180, vote: null, voteResult: 16, defend: 30, over: null,
 };
 
 // Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
@@ -69,7 +69,7 @@ export const stageKey = s => `${s.id}-${s.seq}`;
 
 function enter(s, stage, now, voice = null, extra = {}) {
   const sec = SECONDS[stage];
-  return { ...s, skipAt: null, ...extra, stage, voice, seq: s.seq + 1, endsAt: sec ? now + sec * 1000 : null };
+  return { ...s, skipAt: null, speaker: null, ...extra, stage, voice, seq: s.seq + 1, endsAt: sec ? now + sec * 1000 : null };
 }
 
 // Ką detektyvas jau patikrino. Kiekvienas detektyvas tikrina atskirai.
@@ -82,6 +82,7 @@ export function actors(s) {
     case 'mafia': return aliveWith(s, 'mafia');
     case 'doctor': return aliveWith(s, 'doctor');
     case 'detective': return aliveWith(s, 'detective');
+    case 'lastWord': case 'defend': return [s.speaker];
     default: return [];
   }
 }
@@ -143,7 +144,14 @@ const startNight = (s, now) => enter(s, 'sleep', now, 'sleep', { round: s.round 
 const startDay = (s, now) => enter(s, 'day', now, 'day');
 
 const startVote = (s, now, candidates = null) =>
-  enter(s, 'vote', now, candidates ? 'tie' : 'vote', { vote: { candidates } });
+  enter(s, 'vote', now, candidates ? 'revote' : 'vote', { vote: { candidates } });
+
+// Iškritęs žaidėjas (jei toks yra) dar taria paskutinį žodį, tada einama toliau.
+const lastWord = (s, now, otherwise) => (s.news.uid ? enter(s, 'lastWord', now, 'lastWord', { speaker: s.news.uid }) : otherwise());
+
+// Per lygiąsias kandidatai paeiliui teisinasi, tada balsuojama dar kartą.
+const defend = (s, now, i = 0) => (i < s.news.tie.length
+  ? enter(s, 'defend', now, i ? 'defendNext' : 'defend', { speaker: s.news.tie[i] }) : startVote(s, now, s.news.tie));
 
 function countVotes(s, ballots, now) {
   const tally = {};
@@ -154,7 +162,7 @@ function countVotes(s, ballots, now) {
   const tie = leaders.length > 1 && !s.vote.candidates;
   const out = leaders.length === 1 ? leaders[0] : null;
   const news = { type: 'vote', uid: out, ballots, tie: tie ? leaders : null, skip };
-  return enter(out ? kill(s, out, 'vote') : s, 'voteResult', now, out ? 'voteOut' : tie ? null : 'voteNone', { news });
+  return enter(out ? kill(s, out, 'vote') : s, 'voteResult', now, out ? 'voteOut' : tie ? 'tie' : 'voteNone', { news });
 }
 
 // Etapas baigėsi (laikas arba visi atliko veiksmą): kas toliau?
@@ -174,10 +182,12 @@ function advance(s, acts, now) {
     }
     case 'detectiveResult': return enter(s, 'detectiveClose', now, call(s, 'detective', 'Close'));
     case 'detectiveClose': return nextNight(s, 'detective', now);
-    case 'dawn': return orOver(s, now, () => startDay(s, now));
+    case 'dawn': return orOver(s, now, () => lastWord(s, now, () => startDay(s, now)));
+    case 'lastWord': return s.news.type === 'dawn' ? startDay(s, now) : startNight(s, now);
     case 'day': return startVote(s, now);
     case 'vote': return countVotes(s, valid(s, acts, true), now);
-    case 'voteResult': return s.news.tie ? startVote(s, now, s.news.tie) : orOver(s, now, () => startNight(s, now));
+    case 'voteResult': return s.news.tie ? defend(s, now) : orOver(s, now, () => lastWord(s, now, () => startNight(s, now)));
+    case 'defend': return defend(s, now, s.news.tie.indexOf(s.speaker) + 1);
     default: return s;
   }
 }
@@ -201,7 +211,7 @@ function agreed(s, acts, role) {
 function ready(s, acts) {
   const who = actors(s);
   if (!who.length) return false;
-  if (s.stage === 'roles') return who.every(u => acts?.[u]?.c);
+  if (['roles', 'lastWord', 'defend'].includes(s.stage)) return who.every(u => acts?.[u]?.c);
   if (s.stage === 'mafia') return !!agreed(s, acts, 'mafia');
   return Object.keys(valid(s, acts, true)).length === who.length;
 }
@@ -213,7 +223,7 @@ export function step(s, acts, now) {
 
 // Lobby kūrėjo mygtukai.
 export function command(s, cmd, acts, now) {
-  if (cmd === 'next' && ['roles', 'day', 'vote'].includes(s.stage)) return advance(s, acts, now);
+  if (cmd === 'next' && ['roles', 'lastWord', 'day', 'vote', 'defend'].includes(s.stage)) return advance(s, acts, now);
   if (cmd === 'minute' && s.stage === 'day') return { ...s, endsAt: Math.max(s.endsAt, now) + 60000 };
   return s;
 }
@@ -224,7 +234,7 @@ export function publicView(s, acts) {
   return {
     v: VERSION, key: stageKey(s), stage: s.stage, round: s.round, endsAt: s.endsAt, order: s.order,
     alive: s.alive, dead: s.dead.map(({ role, ...d }) => d), news: s.news, winner: s.winner, counts: s.counts,
-    candidates: s.stage === 'vote' ? s.vote.candidates : null,
+    speaker: s.speaker, candidates: s.stage === 'vote' ? s.vote.candidates : null,
     // Naktį skaičiaus nerodom: jis išduotų, kad kažkas dar renkasi.
     done: open ? who.filter(u => acts?.[u]?.c).length : null, need: open ? who.length : null,
     roles: s.stage === 'over' ? s.roles : null,
