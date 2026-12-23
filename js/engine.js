@@ -21,10 +21,20 @@ export const SECONDS = {
   dawn: 11, hearing: 60, verdict: null, verdictResult: 12, day: 180, vote: null, voteResult: 20, over: null,
 };
 
-export const roleSet = n => {
-  const mafia = n <= 6 ? 1 : n <= 9 ? 2 : 3;
-  return [...Array(mafia).fill('mafia'), 'doctor', 'detective', ...Array(n - mafia - 2).fill('town')];
-};
+// Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
+export const suggested = n => ({ mafia: n <= 6 ? 1 : n <= 9 ? 2 : 3, doctor: 1, detective: 1 });
+const special = c => c.mafia + c.doctor + c.detective;
+export const townCount = (c, n) => Math.max(0, n - special(c));
+export const roleSet = (n, c = suggested(n)) =>
+  ['mafia', 'doctor', 'detective', 'town'].flatMap(r => Array(r === 'town' ? townCount(c, n) : c[r]).fill(r));
+
+// Kodėl su tokiais vaidmenimis žaisti negalima (null: galima).
+export function roleProblem(c, n) {
+  if (special(c) > n) return `Vaidmenų per daug: jų ${special(c)}, o žaidėjų ${n}.`;
+  if (c.mafia < 1) return 'Reikia bent vieno mafijos nario.';
+  if (c.mafia * 2 >= n) return 'Mafijos turi būti mažiau nei kitų žaidėjų, kitaip ji iškart laimi.';
+  return null;
+}
 
 export function shuffle(list, random) {
   const a = [...list];
@@ -37,13 +47,15 @@ export function shuffle(list, random) {
 
 const cryptoRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
-export function startGame(uids, now, random = cryptoRandom) {
+export function startGame(uids, now, counts = suggested(uids.length), random = cryptoRandom) {
   if (uids.length < MIN_PLAYERS || uids.length > MAX_PLAYERS) throw new Error('Netinkamas žaidėjų skaičius');
-  const deck = shuffle(roleSet(uids.length), random);
+  const problem = roleProblem(counts, uids.length);
+  if (problem) throw new Error(problem);
+  const deck = shuffle(roleSet(uids.length, counts), random);
   const s = {
     id: Math.floor(random() * 1e9).toString(36), seq: 0, round: 0,
-    order: uids, roles: Object.fromEntries(uids.map((u, i) => [u, deck[i]])),
-    alive: [...uids], dead: [], lastSaved: null,
+    order: uids, counts: { ...counts, town: townCount(counts, uids.length) }, roles: Object.fromEntries(uids.map((u, i) => [u, deck[i]])),
+    alive: [...uids], dead: [], lastSaved: {},
     night: {}, suspect: null, vote: null, news: null, winner: null,
   };
   return enter(s, 'roles', now, 'roles');
@@ -73,13 +85,16 @@ export function actors(s) {
 export function targets(s, uid) {
   switch (s.stage) {
     case 'mafia': return s.alive.filter(u => s.roles[u] !== 'mafia');
-    case 'doctor': return s.alive.filter(u => u !== s.lastSaved);
-    case 'detective': return [...s.alive.filter(u => u !== uid), 'none'];
+    case 'doctor': return s.alive.filter(u => u !== s.lastSaved[uid]); // kiekvienas daktaras saugo atskirai
+    case 'detective': return [...s.alive.filter(u => s.roles[u] !== 'detective'), 'none'];
     case 'verdict': return ['free', 'jail'];
     case 'vote': return (s.vote?.candidates || s.alive).filter(u => u !== uid);
     default: return [];
   }
 }
+
+// Vedėjo frazė: „Daktaras…“ arba „Daktarai…“.
+const call = (s, role, end = '') => role + (aliveWith(s, role).length > 1 ? 's' : '') + end;
 
 const nightOrder = ['mafia', 'doctor', 'detective'];
 
@@ -92,7 +107,7 @@ function nextNight(s, after, now) {
       if (aliveWith(s, 'mafia').length < 2) continue;
       return enter(s, 'mafiaMeet', now, 'mafiaMeet');
     }
-    return enter(s, role, now, role);
+    return enter(s, role, now, role === 'mafia' ? role : call(s, role));
   }
   return dawn(s, now);
 }
@@ -103,11 +118,11 @@ const kill = (s, uid, how) => ({
 });
 
 function dawn(s, now) {
-  const { kill: victim, save } = s.night;
-  const died = victim && victim !== save ? victim : null;
+  const { kill: victim, saves = {} } = s.night;
+  const died = victim && !Object.values(saves).includes(victim) ? victim : null;
   const next = died ? kill(s, died, 'night') : s;
   return enter(next, 'dawn', now, died ? 'dawnDeath' : 'dawnPeace',
-    { news: { type: 'dawn', uid: died }, lastSaved: save || null });
+    { news: { type: 'dawn', uid: died }, lastSaved: saves });
 }
 
 export function winnerOf(s) {
@@ -130,8 +145,9 @@ function afterDawn(s, now) {
   return enter(s, 'hearing', now, 'hearing', { suspect });
 }
 
-function judge(s, verdict, now) {
-  const out = verdict === 'jail' ? s.suspect : null; // nenusprendė – paleidžiamas
+function judge(s, choices, now) {
+  const votes = aliveWith(s, 'detective').map(u => choices[u]), count = v => votes.filter(x => x === v).length;
+  const out = count('jail') > count('free') ? s.suspect : null; // nenusprendė ar nesutarė – paleidžiamas
   return enter(out ? kill(s, out, 'jail') : s, 'verdictResult', now, out ? 'jailed' : 'freed', { news: { type: 'verdict', uid: out } });
 }
 
@@ -151,23 +167,22 @@ function countVotes(s, ballots, now) {
 
 // Etapas baigėsi (laikas arba visi atliko veiksmą): kas toliau?
 function advance(s, acts, now) {
-  const single = role => valid(s, acts, true)[aliveWith(s, role)[0]] || null;
   switch (s.stage) {
     case 'roles': return startNight(s, now);
     case 'sleep': return nextNight(s, null, now);
     case 'mafiaMeet': return enter(s, 'mafiaMeetClose', now, 'mafiaClose');
     case 'mafiaMeetClose': case 'mafiaClose': return nextNight(s, 'mafia', now);
-    case 'mafia': return enter(s, 'mafiaClose', now, 'mafiaClose', { night: { ...s.night, kill: agreed(s, acts) } });
-    case 'doctor': return enter(s, 'doctorClose', now, 'doctorClose', { night: { ...s.night, save: single('doctor') } });
+    case 'mafia': return enter(s, 'mafiaClose', now, 'mafiaClose', { night: { ...s.night, kill: agreed(s, acts, 'mafia') } });
+    case 'doctor': return enter(s, 'doctorClose', now, call(s, 'doctor', 'Close'), { night: { ...s.night, saves: valid(s, acts, true) } });
     case 'doctorClose': return nextNight(s, 'doctor', now);
     case 'detective': {
-      const t = single('detective');
-      return enter(s, 'detectiveClose', now, 'detectiveClose', { night: { ...s.night, suspect: t === 'none' ? null : t } });
+      const t = agreed(s, acts, 'detective');
+      return enter(s, 'detectiveClose', now, call(s, 'detective', 'Close'), { night: { ...s.night, suspect: t === 'none' ? null : t } });
     }
     case 'detectiveClose': return nextNight(s, 'detective', now);
     case 'dawn': return orOver(s, now, () => afterDawn(s, now));
     case 'hearing': return enter(s, 'verdict', now, 'verdict');
-    case 'verdict': return judge(s, single('detective'), now);
+    case 'verdict': return judge(s, valid(s, acts, true), now);
     case 'verdictResult': return orOver(s, now, () => startDay(s, now));
     case 'day': return startVote(s, now);
     case 'vote': return countVotes(s, valid(s, acts, true), now);
@@ -186,8 +201,8 @@ export function valid(s, acts, confirmedOnly = false) {
   return out;
 }
 
-function agreed(s, acts) {
-  const picks = valid(s, acts, true), team = aliveWith(s, 'mafia');
+function agreed(s, acts, role) {
+  const picks = valid(s, acts, true), team = aliveWith(s, role);
   const first = picks[team[0]];
   return first && team.every(u => picks[u] === first) ? first : null;
 }
@@ -196,7 +211,7 @@ function ready(s, acts) {
   const who = actors(s);
   if (!who.length) return false;
   if (s.stage === 'roles') return who.every(u => acts?.[u]?.c);
-  if (s.stage === 'mafia') return !!agreed(s, acts);
+  if (s.stage === 'mafia' || s.stage === 'detective') return !!agreed(s, acts, s.stage);
   return Object.keys(valid(s, acts, true)).length === who.length;
 }
 
@@ -217,7 +232,7 @@ export function publicView(s, acts) {
   const who = actors(s), open = ['roles', 'verdict', 'vote'].includes(s.stage);
   return {
     key: stageKey(s), stage: s.stage, round: s.round, endsAt: s.endsAt, order: s.order,
-    alive: s.alive, dead: s.dead, news: s.news, winner: s.winner, suspect: s.suspect,
+    alive: s.alive, dead: s.dead, news: s.news, winner: s.winner, suspect: s.suspect, counts: s.counts,
     candidates: s.stage === 'vote' ? s.vote.candidates : null,
     // Naktį skaičiaus nerodom: jis išduotų, kad kažkas dar renkasi.
     done: open ? who.filter(u => acts?.[u]?.c).length : null, need: open ? who.length : null,
@@ -227,12 +242,12 @@ export function publicView(s, acts) {
 
 // Ką mato tik konkretus žaidėjas.
 export function secretView(s, uid, acts) {
-  const role = s.roles[uid], team = role === 'mafia' ? s.order.filter(u => s.roles[u] === 'mafia') : [];
+  const role = s.roles[uid], team = role === 'town' ? [] : s.order.filter(u => s.roles[u] === role);
   const act = actors(s).includes(uid);
   return {
     role, mates: team.filter(u => u !== uid),
     targets: act && !['verdict', 'vote'].includes(s.stage) ? targets(s, uid) : [],
-    picks: s.stage === 'mafia' && act
-      ? Object.fromEntries(aliveWith(s, 'mafia').filter(u => acts?.[u]).map(u => [u, { t: acts[u].t, c: !!acts[u].c }])) : {},
+    picks: ['mafia', 'detective'].includes(s.stage) && act
+      ? Object.fromEntries(aliveWith(s, s.stage).filter(u => acts?.[u]).map(u => [u, { t: acts[u].t, c: !!acts[u].c }])) : {},
   };
 }

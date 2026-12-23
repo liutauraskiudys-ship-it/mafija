@@ -40,7 +40,7 @@ export async function runHost(code) {
   listen(); publish();
 
   return {
-    start: uids => update(room, { actions: null }).then(() => become(E.startGame(uids, serverNow()))),
+    start: (uids, counts) => update(room, { actions: null }).then(() => become(E.startGame(uids, serverNow(), counts))),
     command: cmd => s && become(E.command(s, cmd, acts, serverNow())),
     reset() {
       s = null; sent = ''; listen(); say(null);
