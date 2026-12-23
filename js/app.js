@@ -26,17 +26,16 @@ const lobbyOrder = () => Object.entries(room.players || {}).sort((a, b) => a[1].
 const timer = (small = '') => (room.pub.endsAt ? `<div class="timer ${small}" data-timer role="timer"></div>` : '');
 const btn = (act, text, cls = '', attr = '') => `<button type="button" class="${cls}" data-act="${act}" ${attr}>${text}</button>`;
 
-function roleCard(big) {
+function roleCard() {
   const s = room.secret;
   if (!s) return '';
-  const mates = list(s.mates), checks = list(s.checks);
+  const mates = list(s.mates);
   const open = holding ? 'open' : ''; // kortelė visiems vienodos spalvos, kad iš tolo nieko neišduotų
   const inside = holding ? `<h2>${ROLES[s.role].name}</h2>
       <span>${ROLES[s.role].help}</span>
-      ${mates.length ? `<span>Kartu su tavimi: <b>${mates.map(name).join(', ')}</b></span>` : ''}
-      ${checks.map(c => `<span><b>${name(c.uid)}</b>: ${c.mafia ? 'mafija' : 'ne mafija'}</span>`).join('')}`
-    : `<span>${big ? '<h2>Tavo vaidmuo</h2>' : ''}${big ? 'Palaikyk pirštą, kad pamatytum. Pasisaugok, kad nematytų kiti.' : '<b>Mano vaidmuo:</b> palaikyk pirštą'}</span>`;
-  return `<button type="button" class="hold ${big ? 'big' : 'bar'} ${open}" data-hold>${inside}</button>`;
+      ${mates.length ? `<span>Kartu su tavimi: <b>${mates.map(name).join(', ')}</b></span>` : ''}`
+    : '<span><h2>Tavo vaidmuo</h2>Palaikyk pirštą, kad pamatytum. Pasisaugok, kad nematytų kiti.</span>';
+  return `<button type="button" class="hold ${open}" data-hold>${inside}</button>`;
 }
 
 function picker(targets, confirm, marks = {}) {
@@ -98,7 +97,7 @@ function game() {
     : ['shut', `<div class="shut"><h1>Tu iškritai</h1><p>Gali stebėti, bet nieko neišduok.</p></div>`]);
 
   switch (p.stage) {
-    case 'roles': return ['night', `<h1>Pasižiūrėk vaidmenį</h1>${roleCard(true)}
+    case 'roles': return ['night', `<h1>Pasižiūrėk vaidmenį</h1>${roleCard()}
       ${sent ? `<p class="soft push">Laukiam kitų: ${p.done || 0} iš ${p.need}.</p>` : btn('ok', 'Įsiminiau', 'push')}
       ${sent ? control('next', 'Pradėti nelaukiant kitų', 'link') : ''}`];
     case 'mafiaMeet':
@@ -115,23 +114,42 @@ function game() {
     case 'doctor': case 'detective':
       if (!targets.length) return shut();
       if (sent) return ['night', '<div class="shut"><h1>Pasirinkta</h1></div>'];
-      return ['night', `<h1>${p.stage === 'doctor' ? 'Ką saugosi?' : 'Ką tikrinsi?'}</h1>${timer('small')}${picker(targets, 'Patvirtinti')}`];
-    case 'detectiveResult': {
-      const c = list(s?.checks).at(-1);
-      if (role !== 'detective' || !alive() || !c) return shut();
-      return ['night', `<p>${name(c.uid)}:</p><h1 class="${c.mafia ? 'evil' : ''}">${c.mafia ? 'Tai mafija' : 'Ne mafija'}</h1>${btn('ok', 'Supratau', 'push', sent ? 'disabled' : '')}`];
+      if (p.stage === 'doctor') return ['night', `<h1>Ką saugosi?</h1>${timer('small')}${picker(targets, 'Patvirtinti')}`];
+      return ['night', `<h1>Ką įtari?</h1><p>Ryte šis žaidėjas turės pasiteisinti, o tu nuspręsi, ką su juo daryti.</p>
+        ${timer('small')}${picker(targets.filter(u => u !== 'none'), 'Įtarti')}${btn('choose', 'Nieko neįtarti', 'ghost', 'data-t="none"')}`];
+    case 'hearing': return ['day', `${p.suspect === N.uid
+      ? '<p>Detektyvas įtaria tave</p><h1>Pasiteisink</h1><p>Pasakyk, kas esi, ir įtikink, kad nesi mafija.</p>'
+      : `<p>Detektyvas įtaria</p><h1>${name(p.suspect)}</h1><p>Išklausykite, kaip šis žaidėjas teisinasi. Galite klausinėti.</p>`}${timer()}
+      ${isHost() ? `<div class="row push">${control('minute', 'Dar 1 minutė')}${control('next', 'Spręsti', '')}</div>` : ''}`];
+    case 'verdict': {
+      const wait = `<p class="soft push">Paspaudė ${p.done || 0} iš ${p.need}.</p>${isHost() && (sent || !alive() || p.suspect === N.uid) ? control('next', 'Baigti nelaukiant kitų') : ''}`;
+      if (p.suspect === N.uid) return ['day', `<h1>Sprendžiama</h1><p>Detektyvas renkasi, ar tave paleisti.</p>${wait}`];
+      if (!alive()) return ['day', `<h1>Sprendžiama</h1><p>Tu iškritai, todėl nespaudi.</p>${wait}`];
+      if (sent) return ['day', `<h1>Pasirinkta</h1>${wait}`];
+      return ['day', `<h1>Ar ${name(p.suspect)} įtikino?</h1><p>Spaudžia visi, kad detektyvas liktų slaptas. Lemia tik detektyvo pasirinkimas.</p>
+        <div class="stack push">${btn('choose', 'Įtikino: paleisti', 'ghost', 'data-t="free"')}${btn('choose', 'Įtartinas: uždaryti', 'ghost', 'data-t="jail"')}</div>`];
     }
-    case 'dawn': case 'voteResult': {
-      const n = p.news || {}, out = n.uid && list(p.dead).find(d => d.uid === n.uid);
-      const lead = p.stage === 'dawn' ? 'Šiąnakt žuvo' : 'Miestas išbalsavo';
-      const title = out ? `<p>${lead}</p><h1>${name(out.uid)}</h1><h2>Vaidmuo: ${roleName(out.role)}</h2>`
-        : p.stage === 'dawn' ? '<h1>Šiąnakt niekas nežuvo</h1>'
-          : n.tie ? `<h1>Lygiosios</h1><p>Balsuosite dar kartą: ${list(n.tie).map(name).join(', ')}.</p>` : '<h1>Niekas neiškrito</h1><p>Miestas nesutarė.</p>';
-      const votes = Object.entries(n.ballots || {});
-      return ['day', `${title}${votes.length ? `<ul class="people">${votes.map(([a, b]) => `<li><span>${name(a)}</span><span>→ ${name(b)}</span></li>`).join('')}</ul>` : ''}`];
+    case 'verdictResult': {
+      const out = list(p.dead).find(d => d.uid === p.news?.uid);
+      return ['day', out ? `<p>Detektyvas uždarė</p><h1>${name(out.uid)}</h1><h2>Vaidmuo: ${roleName(out.role)}</h2>`
+        : `<p>Detektyvas paleido</p><h1>${name(p.suspect)}</h1>`];
+    }
+    case 'dawn': {
+      const out = list(p.dead).find(d => d.uid === p.news?.uid);
+      return ['day', out ? `<p>Šiąnakt žuvo</p><h1>${name(out.uid)}</h1><h2>Vaidmuo: ${roleName(out.role)}</h2>` : '<h1>Šiąnakt niekas nežuvo</h1>'];
+    }
+    case 'voteResult': {
+      const n = p.news || {}, out = list(p.dead).find(d => d.uid === n.uid);
+      const title = out ? `<div class="out"><p>Išbalsuotas žaidėjas</p><h1>${name(out.uid)}</h1><h2>Vaidmuo: ${ROLES[out.role].name}</h2></div>`
+        : n.tie ? `<h1>Lygiosios</h1><p>Balsuosite dar kartą: ${list(n.tie).map(name).join(', ')}.</p>` : '<h1>Niekas neiškrito</h1><p>Miestas nesutarė.</p>';
+      const by = {};
+      for (const [who, whom] of Object.entries(n.ballots || {})) (by[whom] ??= []).push(who);
+      const rows = Object.entries(by).sort((a, b) => b[1].length - a[1].length);
+      return ['day', `${title}${rows.length ? `<div><h2>Kas už ką balsavo</h2><ul class="tally">${rows.map(([u, who]) => `<li class="${u === n.uid ? 'top' : ''}">
+        <span class="count" aria-label="Balsų: ${who.length}">${who.length}</span><div><p><b>${name(u)}</b></p><p>Šį žaidėją rinko: ${who.map(w => name(w) + (w === N.uid ? ' (tu)' : '')).join(', ')}</p></div></li>`).join('')}</ul></div>` : ''}`];
     }
     case 'day': return ['day', `<h1>Diskusija</h1>${timer()}${aliveList()}
-      <div class="stack push">${alive() ? '' : '<p>Tu iškritai. Klausykis, bet nieko neišduok.</p>'}${roleCard(false)}
+      <div class="stack push">${alive() ? '' : '<p>Tu iškritai. Klausykis, bet nieko neišduok.</p>'}
       ${isHost() ? `<div class="row">${control('minute', 'Dar 1 minutė')}${control('next', 'Balsuoti', '')}</div>${btn('abort', 'Nutraukti partiją', 'link')}` : ''}</div>`];
     case 'vote': {
       const wait = `<p class="soft push">Balsavo ${p.done || 0} iš ${p.need}.</p>${isHost() && (sent || !alive()) ? control('next', 'Baigti nelaukiant kitų') : ''}`;
@@ -224,6 +242,7 @@ const actions = {
   pick(el) { pick = el.dataset.uid; if (room.pub.stage === 'mafia') { sentKey = null; send(pick, false); } render(); },
   confirm() { sentKey = room.pub.key; send(pick, true); render(); },
   ok() { sentKey = room.pub.key; send('ok', true); render(); },
+  choose(el) { sentKey = room.pub.key; send(el.dataset.t, true); render(); },
   start() { host?.start(lobbyOrder()); },
   cmd(el) { host?.command(el.dataset.cmd); },
   again() { host?.reset(); },
