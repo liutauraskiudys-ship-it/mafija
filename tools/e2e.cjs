@@ -75,11 +75,19 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     }
     if (pub.stage === 'dawn') { log('rytas', pub.round, pub.news.uid ? 'žuvo ' + by(pub.news.uid).who : 'niekas'); await shot(P[1], '12-dawn' + pub.round); }
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'vote') { const out = pub.round === 1 ? doc.uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det && pub.round === 1 ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
-    if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round);
+    if (pub.stage === 'lastWord' || pub.stage === 'defend') {
+      const who = by(pub.speaker); log(pub.stage === 'defend' ? 'teisinasi' : 'paskutinis žodis', who.who); await shot(who, `18-${pub.stage}-savo`); await shot(P.find(p => p !== who && p !== host), `18-${pub.stage}-kiti`);
+      for (const p of P) assert.equal(await p.locator('[data-act=ok]').count(), p === who ? 1 : 0);
+      if (pub.stage === 'defend' && who !== host && seen.at(-2) === 'defend') await host.click('[data-cmd=next]'); else await who.click('[data-act=ok]');
+    }
+    if (pub.stage === 'vote' && pub.round === 1 && !pub.candidates) { // lygiosios: daktaras ir mafija
+      let k = 0; const two = [doc.uid, maf[0].uid];
+      for (const p of P) { await choose(p, p === det ? 'none' : p === doc ? two[1] : p === maf[0] ? two[0] : two[k++ % 2]); await p.click('[data-act=confirm]'); }
+    } else if (pub.stage === 'vote') { const out = pub.round === 1 ? doc.uid : A(maf)[0].uid; const other = list(pub.candidates || al).find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det && pub.round === 1 ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
+    if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round + (pub.news.tie ? '-lygu' : ''));
     if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); assert.equal(await host.locator('.people [aria-label=Iškrito]').count(), P.length - al.length); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
-  log(seen.join(' ')); assert.equal(seen.filter(x => x === 'doctor').length, 3);
+  log(seen.join(' ')); assert.equal(seen.filter(x => x === 'doctor').length, 3); assert.equal(seen.filter(x => x === 'defend').length, 2); assert(seen.filter(x => x === 'lastWord').length >= 3);
   await host.click('[data-act=again]'); await P[2].waitForSelector('.code'); log('grįžta į lobby');
   await P[2].click('[data-act=leave]'); await host.waitForFunction(() => document.querySelectorAll('.people li').length === 6);
   await host.click('[data-act=kick]'); await host.waitForFunction(() => document.querySelectorAll('.people li').length === 5);
