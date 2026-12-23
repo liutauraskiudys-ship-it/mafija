@@ -10,7 +10,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
   const stale = new Set([6]); // šis telefonas pradeda su įsiminta sena versija
   const mk = async i => {
     const c = await b.newContext({ ...devices[i % 2 ? 'Pixel 7' : 'iPhone 13'] });  c.setDefaultTimeout(8000);
-    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 350)'); r.fulfill({ response: x, body: t }); });
+    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 280)'); r.fulfill({ response: x, body: t }); });
     const p = await c.newPage(); p.who = names[i];
     p.on('pageerror', e => errs.push(names[i] + ': ' + e)); p.on('console', m => m.type() === 'error' && errs.push(names[i] + ': ' + m.text()));
     p.on('dialog', d => d.accept()); return p;
