@@ -18,7 +18,7 @@
 <script type="module">
 // Naršyklė failus laiko įsiminusi iki 10 min., todėl prieš paleidžiant paklausiam, ar nėra naujesnių.
 // Kitaip vienas telefonas žaistų pagal seną versiją, o kiti pagal naują.
-const files = ['style.css', 'vendor/lib.js', ...['app', 'config', 'engine', 'host', 'net', 'voice'].map(f => `js/${f}.js`)];
+const files = ['style.css', 'vendor/lib.js', ...['app', 'config', 'engine', 'host', 'net', 'stories', 'voice'].map(f => `js/${f}.js`)];
 // Piešinius parsisiunčiam iš karto, kad keičiantis ekranui fonas nevėluotų.
 window.art = ['dusk', 'dusk-plain', 'night', 'day', 'paper', 'man', 'hat', 'eye'].map(n => Object.assign(new Image(), { src: `art/${n}.svg` }));
 Promise.all(files.map(f => fetch(f, { cache: 'no-cache' }).catch(() => {}))).then(() => {

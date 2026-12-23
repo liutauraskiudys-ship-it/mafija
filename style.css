@@ -115,9 +115,11 @@ hr { border: 0; border-top: 2px solid var(--line); }
 /* Rytinis laikraštis */
 .paper { background: #fffaf2; padding: 18px 18px 22px; border-radius: 4px; box-shadow: 0 10px 0 rgba(120, 45, 25, .28); transform: rotate(-1.4deg); display: flex; flex-direction: column; gap: 12px; }
 .mast { font-size: 30px; line-height: 1; text-align: center; border: solid var(--ink); border-width: 3px 0; padding: 8px 0 5px; max-width: none; }
-.paper h1 { font-size: clamp(52px, 16vw, 78px); }
+.paper h1, .out h1 { font-size: clamp(44px, 13.6vw, 72px); }
 .paper.death h1 { color: var(--red); }
 .pic { height: 150px; background: url(art/paper.svg) bottom center / cover; }
+.story { max-width: none; font-size: 19px; line-height: 1.35; text-wrap: pretty; }
+.out .story { font-weight: 500; }
 .lines { height: 58px; background: repeating-linear-gradient(#d9c7b8 0 4px, transparent 4px 13px); -webkit-mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%); mask: linear-gradient(90deg, #000 47%, transparent 47% 53%, #000 53%); }
 
 /* Balsavimo rezultatas ir pabaiga */

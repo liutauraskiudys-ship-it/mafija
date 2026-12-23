@@ -18,6 +18,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai („Civilis“ išbandytas ir atmestas). Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Dizainas (vartotojo patvirtintas palyginus su senu): fone tas pats senamiestis vakare (laukiant), naktį ir ryte, žuvusįjį praneša laikraštis „Miesto rytas“. Žaidėjo spalva parenkama pagal eilę, su vaidmeniu nesusijusi. „Užsimerk“ ekranas lieka juodas, kad nešviestų.
+- Mirties istorijos (vartotojo idėja, tik tekstu): nužudytam naktį – kaip mafija nužudė ar kur rastas kūnas, išbalsuotam – mirties bausmė. Trumpos, tiesios ir tikroviškos, kaip kriminalinėse naujienose. Pirmas variantas su juokeliais ir perkeltinėmis prasmėmis atmestas, istorinių paaiškinimų („taip bausdavo…“) taip pat nereikia. Neužsimena apie vaidmenį ir nevartoja „jis“ ar „ji“. Nesikartoja, kol neparodytos visos.
 - Po balsavimo rodomas tik balsų skaičius. Kas už ką balsavo, nerodoma ir į `public` nesiunčiama (vartotojo sprendimas).
 
 ## Būsena (2026-12-23)
