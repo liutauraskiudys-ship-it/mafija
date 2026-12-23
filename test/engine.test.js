@@ -5,7 +5,8 @@ import * as E from '../js/engine.js';
 const ids = n => Array.from({ length: n }, (_, i) => 'p' + i);
 const C = t => ({ t, c: true });
 function game(roles) {
-  const s = E.startGame(ids(roles.length), 0);
+  const count = r => roles.filter(x => x === r).length;
+  const s = E.startGame(ids(roles.length), 0, { mafia: count('mafia'), doctor: count('doctor'), detective: count('detective') });
   return { ...s, roles: Object.fromEntries(roles.map((r, i) => ['p' + i, r])) };
 }
 const seven = ['mafia', 'mafia', 'doctor', 'detective', 'town', 'town', 'town'];
@@ -48,7 +49,7 @@ test('daktaras išgelbsti, bet ne tą patį dukart iš eilės', () => {
   s = E.step(s, all(s, 'p4'), 0); s = until(s, 'doctor');
   s = E.step(s, { p2: C('p4') }, 0);
   s = until(s, 'dawn');
-  assert.equal(s.news.uid, null); assert.equal(s.lastSaved, 'p4');
+  assert.equal(s.news.uid, null); assert.deepEqual(s.lastSaved, { p2: 'p4' });
   s = until(until(s, 'day'), 'doctor');
   assert.ok(!E.targets(s, 'p2').includes('p4'));
   assert.ok(E.targets(s, 'p2').includes('p2'));
@@ -115,10 +116,57 @@ test('uždarius paskutinį mafijos narį miestas laimi', () => {
   assert.equal(late(s).winner, 'town');
 });
 
+test('kūrėjas gali nustatyti vaidmenų skaičių', () => {
+  const s = E.startGame(ids(9), 0, { mafia: 2, doctor: 0, detective: 3 }), r = Object.values(s.roles);
+  assert.deepEqual(s.counts, { mafia: 2, doctor: 0, detective: 3, town: 4 });
+  for (const [role, k] of Object.entries(s.counts)) assert.equal(r.filter(x => x === role).length, k);
+  assert.equal(E.roleProblem({ mafia: 2, doctor: 2, detective: 1 }, 5), null);
+  assert.match(E.roleProblem({ mafia: 0, doctor: 1, detective: 1 }, 7), /bent vieno mafijos/);
+  assert.match(E.roleProblem({ mafia: 3, doctor: 0, detective: 0 }, 6), /mažiau/);
+  assert.match(E.roleProblem({ mafia: 2, doctor: 2, detective: 2 }, 5), /per daug/);
+  assert.throws(() => E.startGame(ids(5), 0, { mafia: 3, doctor: 0, detective: 0 }));
+});
+
+const many = ['mafia', 'mafia', 'doctor', 'doctor', 'detective', 'detective', 'detective', 'town', 'town'];
+
+test('keli daktarai saugo atskirai', () => {
+  let s = until(until(game(many), 'day'), 'mafia');
+  s = until(E.step(s, all(s, 'p7'), 0), 'doctor');
+  assert.equal(s.voice, 'doctors');
+  s = E.step(s, { p2: C('p8'), p3: C('p7') }, 0);
+  assert.equal(s.voice, 'doctorsClose');
+  s = until(s, 'dawn');
+  assert.equal(s.news.uid, null);
+  s = until(until(s, 'day'), 'doctor');
+  assert.ok(!E.targets(s, 'p2').includes('p8') && E.targets(s, 'p2').includes('p7'));
+  assert.ok(!E.targets(s, 'p3').includes('p7') && E.targets(s, 'p3').includes('p8'));
+});
+
+test('keli detektyvai turi sutarti, o sprendžia dauguma', () => {
+  let s = until(game(many), 'detective');
+  assert.equal(s.voice, 'detectives');
+  assert.deepEqual(E.secretView(s, 'p4', { p5: { t: 'p7', c: false } }).picks, { p5: { t: 'p7', c: false } });
+  assert.ok(!E.targets(s, 'p4').includes('p5'), 'kito detektyvo įtarti negalima');
+  assert.equal(E.step(s, { p4: C('p7'), p5: C('p7'), p6: C('p8') }, 0).stage, 'detective');
+  assert.equal(late(until(E.step(s, { p4: C('p7'), p5: C('p7'), p6: C('p8') }, s.endsAt), 'dawn')).stage, 'day', 'nesutarė – nieko neįtaria');
+  s = until(E.step(s, all(s, 'p7'), 0), 'verdict');
+  const by = (a, b, c) => E.step(s, all(s, u => ({ p4: a, p5: b, p6: c }[u] || 'jail')), 0).news.uid;
+  assert.equal(by('jail', 'jail', 'free'), 'p7');
+  assert.equal(by('jail', 'free', 'free'), null);
+  assert.equal(E.command(s, 'next', { p4: C('jail'), p5: C('free') }, 0).news.uid, null, 'lygiosios – paleidžiamas');
+});
+
+test('be daktaro ir detektyvo naktis eina toliau', () => {
+  let s = until(game(['mafia', 'town', 'town', 'town', 'town']), 'day'); const seen = [];
+  s = E.command(s, 'next', {}, 0);
+  do { s = s.endsAt ? late(s) : E.command(s, 'next', {}, 0); seen.push(s.stage); } while (s.stage !== 'day');
+  assert.deepEqual(seen, ['voteResult', 'sleep', 'mafia', 'mafiaClose', 'dawn', 'day']);
+});
+
 test('vieši duomenys neišduoda vaidmenų iki pabaigos', () => {
   let s = until(game(seven), 'mafia');
   const t = JSON.stringify(E.publicView(s, { p0: C('p4') }));
-  const roles = JSON.stringify({ ...JSON.parse(t), stage: '' });
+  const roles = JSON.stringify({ ...JSON.parse(t), stage: '', counts: null });
   assert.ok(!/mafia|doctor|detective|town/.test(roles));
   assert.equal(E.publicView(s, {}).roles, null);
   assert.equal(E.secretView(s, 'p4').role, 'town');
@@ -128,11 +176,13 @@ test('vieši duomenys neišduoda vaidmenų iki pabaigos', () => {
 test('5000 atsitiktinių partijų visada baigiasi teisingai', () => {
   const wins = { town: 0, mafia: 0 };
   for (let g = 0; g < 5000; g++) {
-    let s = E.startGame(ids(5 + (g % 8)), 0), now = 0;
+    const n = 5 + (g % 8), rnd = k => Math.floor(Math.random() * k);
+    const wish = { mafia: 1 + rnd(5), doctor: rnd(4), detective: rnd(4) };
+    let s = E.startGame(ids(n), 0, E.roleProblem(wish, n) ? undefined : wish), now = 0;
     for (let i = 0; s.stage !== 'over'; i++) {
       assert.ok(i < 2000, 'partija nesibaigia');
       const pick = l => l[Math.floor(Math.random() * l.length)];
-      const common = s.stage === 'mafia' ? pick(E.targets(s, null)) : null;
+      const common = ['mafia', 'detective'].includes(s.stage) ? pick(E.targets(s, null)) : null;
       const acts = Object.fromEntries(E.actors(s).map(u => [u, C(common || pick(E.targets(s, u)) || 'ok')]));
       s = E.step(s, acts, now += 200000);
       assert.equal(s.alive.length + s.dead.length, s.order.length);
