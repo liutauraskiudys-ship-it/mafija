@@ -8,6 +8,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Naktis klasikinė: visi užsimerkia, vedėjo balsas vaidmenis kelia paeiliui, kad mafija galėtų tartis ženklais. Siūlytas variantas „visi spaudžia vienu metu“ atmestas.
 - Iškritusiojo vaidmuo atskleidžiamas. Iškritusio daktaro ar detektyvo vedėjas nebekviečia.
 - Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o visi balsuoja, ar jį paleisti, ar uždaryti (iškrenta). Lemia dauguma, per lygiąsias – detektyvo balsas.
+- Mafijos susipažinimo nėra: bendrininkai matomi vaidmens kortelėje. Mafija žudo jau nuo pirmos nakties (jungiklis tam svarstytas ir atmestas).
 - Mažiausiai 4 žaidėjai. Dieną galima balsuoti „už nieką“.
 - Vedėjo balsas nesako „pažiūrėkite į telefonus“; rytas pradedamas „Visi atsikelia“.
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
