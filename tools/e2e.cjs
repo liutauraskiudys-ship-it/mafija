@@ -7,9 +7,10 @@ const U = 'http://localhost:8123/?emu'; const names = ['Rūta', 'Jonas', 'Eglė'
 const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1), ...a);
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+  const stale = new Set([6]); // šis telefonas pradeda su įsiminta sena versija
   const mk = async i => {
     const c = await b.newContext({ ...devices[i % 2 ? 'Pixel 7' : 'iPhone 13'] });  c.setDefaultTimeout(8000);
-    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 220)'); r.fulfill({ response: x, body: t }); });
+    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 220)'); r.fulfill({ response: x, body: t }); });
     const p = await c.newPage(); p.who = names[i];
     p.on('pageerror', e => errs.push(names[i] + ': ' + e)); p.on('console', m => m.type() === 'error' && errs.push(names[i] + ': ' + m.text()));
     p.on('dialog', d => d.accept()); return p;
@@ -35,7 +36,9 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
   // dublikatas
   const x = await mk(1); await x.goto(`${U}&k=${code}`); await x.fill('[name=name]', 'jonas'); await x.click('form button'); await x.waitForSelector('.error'); log('dublikatas:', await x.textContent('.error'));
   await host.evaluate(() => { window.played = []; const o = Audio.prototype.play; HTMLMediaElement.prototype.play = function () { window.played.push([this.muted]); return o.call(this); }; });
-  await host.click('[data-act=start]'); await Promise.all(P.map(p => p.waitForSelector('[data-hold]')));
+  stale.clear(); await host.click('[data-act=start]');
+  await P[6].waitForFunction(() => import('./js/engine.js').then(m => m.VERSION > 0)); log('sena versija persikrovė pati');
+  await Promise.all(P.map(p => p.waitForSelector('[data-hold]')));
   const st = p => p.evaluate(async () => { const N = await import('./js/net.js'); const c = localStorage.getItem('mafija.room'); const [a, s] = await Promise.all([N.get(N.at(`rooms/${c}/public`)), N.get(N.at(`rooms/${c}/secret/${N.uid}`))]); return { uid: N.uid, pub: a.val(), sec: s.val() }; });
   const S = await Promise.all(P.map(st)); P.forEach((p, i) => { p.uid = S[i].uid; p.role = S[i].sec.role; }); log('vaidmenys', P.map(p => p.who + ':' + p.role).join(' '));
   const by = u => P.find(p => p.uid === u), maf = P.filter(p => p.role === 'mafia'), doc = P.find(p => p.role === 'doctor'), dets = P.filter(p => p.role === 'detective'), det = dets[0], town = P.filter(p => p.role === 'town');
@@ -65,12 +68,12 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
       if (pub.round === 2) for (const d of dets) await d.click('[data-t=none]');
       else { const t = (pub.round === 1 ? maf[0] : maf[1]).uid; await choose(det, t); await dets[1].waitForSelector('.picks small'); await shot(dets[1], '11-detective'); await choose(dets[1], t); for (const d of dets) await d.click('[data-act=confirm]'); }
     }
-    if (pub.stage === 'hearing') { log('teisinasi', by(pub.suspect).who); await shot(by(pub.suspect), '17-hearing-suspect' + pub.round); await host.screenshot({ path: `${OUT}/18-hearing-host${pub.round}.png`, fullPage: true }); await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'verdict') { const d = pub.round === 1 ? 'free' : 'jail', o = d === 'free' ? 'jail' : 'free'; await shot(det, '19-verdict'); for (const p of A(P)) if (p.uid !== pub.suspect) await p.click(`[data-t=${dets.includes(p) ? d : o}]`); }
+    if (pub.stage === 'hearing') { log('teisinasi', by(pub.suspect).who); for (const p of P) assert(!(await p.textContent('#app')).includes('Užsimerk'), p.who + ' liko ties „Užsimerk“'); await shot(by(pub.suspect), '17-hearing-suspect' + pub.round); await host.screenshot({ path: `${OUT}/18-hearing-host${pub.round}.png`, fullPage: true }); await host.click('[data-cmd=next]'); }
+    if (pub.stage === 'verdict') { await shot(det, '19-verdict'); for (const p of A(P)) if (p.uid !== pub.suspect) await p.click(`[data-t=${dets.includes(p) ? 'jail' : 'free'}]`); }
     if (pub.stage === 'verdictResult') { log(pub.news.uid ? 'uždarytas ' + by(pub.news.uid).who : 'paleistas'); assert.equal(!!pub.news.uid, pub.round !== 1); await shot(P[1], '20-verdict-result' + pub.round); }
     if (pub.stage === 'dawn') { log('rytas', pub.round, pub.news.uid ? 'žuvo ' + by(pub.news.uid).who : 'niekas'); await shot(P[1], '12-dawn' + pub.round); }
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
+    if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { if (p === det) { await p.click('[data-t=none]'); continue; } await choose(p, p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
     if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round);
     if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
