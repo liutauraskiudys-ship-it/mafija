@@ -2,7 +2,7 @@
 // Variklį suka lobby kūrėjo telefonas.
 
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 8;
+export const VERSION = 9;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
@@ -11,7 +11,7 @@ export const ROLES = {
   mafia: { name: 'Mafija', team: 'mafia', help: 'Naktį kartu su bendrininkais renkiesi auką. Dieną neišsiduok.' },
   doctor: { name: 'Daktaras', team: 'town', help: 'Naktį saugai vieną žaidėją. Gali saugoti save, bet ne tą patį žmogų dvi naktis iš eilės.' },
   detective: { name: 'Detektyvas', team: 'town', help: 'Naktį patikrini vieną žaidėją ir sužinai, ar jis mafija. Dieną pats nuspręsi, ar kam nors apie tai sakyti.' },
-  town: { name: 'Civilis', team: 'town', help: 'Ypatingų galių neturi. Dieną diskutuok ir balsuok, kad rastum mafiją.' },
+  town: { name: 'Miestietis', team: 'town', help: 'Ypatingų galių neturi. Dieną diskutuok ir balsuok, kad rastum mafiją.' },
 };
 
 // Kiek sekundžių trunka kiekvienas etapas. null: laukiama žaidėjų.
@@ -24,7 +24,7 @@ export const SECONDS = {
   dawn: 9, lastWord: 30, day: 180, vote: null, voteResult: 16, defend: 30, over: null,
 };
 
-// Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, civiliai visada yra likę žaidėjai.
+// Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
 export const suggested = n => ({ mafia: n <= 6 ? 1 : n <= 9 ? 2 : 3, doctor: 1, detective: 1 });
 const special = c => c.mafia + c.doctor + c.detective;
 export const townCount = (c, n) => Math.max(0, n - special(c));
