@@ -26,13 +26,19 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     await p.waitForSelector('.people');
   }));
   await host.waitForFunction(() => document.querySelectorAll('.people li').length === 7); await host.screenshot({ path: OUT + '/03-lobby.png', fullPage: true });
+  // vaidmenų skaičius: per daug mafijos neleidžiama, žaidžiam su dviem detektyvais
+  const num = r => host.textContent(`[data-count=${r}]`), step = (r, d) => host.click(`[data-role=${r}][data-d="${d}"]`);
+  await step('mafia', 1); await step('mafia', 1); assert(await host.isDisabled('[data-act=start]')); log('per daug mafijos:', await host.textContent('.error'));
+  await host.click('[data-act=rolesReset]'); assert.equal(await num('mafia'), '2');
+  await step('doctor', -1); assert.equal(await num('doctor'), '0'); await step('doctor', 1);
+  await step('detective', 1); assert.equal(await num('town'), '2'); await host.screenshot({ path: OUT + '/03-roles.png', fullPage: true });
   // dublikatas
   const x = await mk(1); await x.goto(`${U}&k=${code}`); await x.fill('[name=name]', 'jonas'); await x.click('form button'); await x.waitForSelector('.error'); log('dublikatas:', await x.textContent('.error'));
   await host.evaluate(() => { window.played = []; const o = Audio.prototype.play; HTMLMediaElement.prototype.play = function () { window.played.push([this.muted]); return o.call(this); }; });
   await host.click('[data-act=start]'); await Promise.all(P.map(p => p.waitForSelector('[data-hold]')));
   const st = p => p.evaluate(async () => { const N = await import('./js/net.js'); const c = localStorage.getItem('mafija.room'); const [a, s] = await Promise.all([N.get(N.at(`rooms/${c}/public`)), N.get(N.at(`rooms/${c}/secret/${N.uid}`))]); return { uid: N.uid, pub: a.val(), sec: s.val() }; });
   const S = await Promise.all(P.map(st)); P.forEach((p, i) => { p.uid = S[i].uid; p.role = S[i].sec.role; }); log('vaidmenys', P.map(p => p.who + ':' + p.role).join(' '));
-  const by = u => P.find(p => p.uid === u), maf = P.filter(p => p.role === 'mafia'), doc = P.find(p => p.role === 'doctor'), det = P.find(p => p.role === 'detective'), town = P.filter(p => p.role === 'town');
+  const by = u => P.find(p => p.uid === u), maf = P.filter(p => p.role === 'mafia'), doc = P.find(p => p.role === 'doctor'), dets = P.filter(p => p.role === 'detective'), det = dets[0], town = P.filter(p => p.role === 'town');
   // sukčiavimas
   const cheat = await town[town.length - 1].evaluate(async ([other, code]) => {
     const N = await import('./js/net.js'); const r = {}; const t = async (k, f) => { try { await f(); r[k] = 'LEISTA!'; } catch (e) { r[k] = 'atmesta'; } };
@@ -55,9 +61,12 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     if (pub.stage === 'mafiaMeet') await shot(maf[0], '07-meet');
     if (pub.stage === 'mafia') { target = A(town)[0]?.uid || A([doc, det])[0].uid; const m = A(maf); await choose(m[0], target); if (m[1]) { await m[1].waitForSelector('.picks small'); await shot(m[1], '08-mafia'); await shot(town[0], '09-town-night'); await choose(m[1], target); await m[1].click('[data-act=confirm]'); } await m[0].click('[data-act=confirm]'); }
     if (pub.stage === 'doctor') { const { sec } = await st(doc); await shot(doc, '10-doctor'); await choose(doc, list(sec.targets)[pub.round === 2 ? list(sec.targets).indexOf(target) : 0]); await doc.click('[data-act=confirm]'); }
-    if (pub.stage === 'detective') { await shot(det, '11-detective'); if (pub.round === 2) await det.click('[data-t=none]'); else { await choose(det, (pub.round === 1 ? maf[0] : maf[1]).uid); await det.click('[data-act=confirm]'); } }
+    if (pub.stage === 'detective') {
+      if (pub.round === 2) for (const d of dets) await d.click('[data-t=none]');
+      else { const t = (pub.round === 1 ? maf[0] : maf[1]).uid; await choose(det, t); await dets[1].waitForSelector('.picks small'); await shot(dets[1], '11-detective'); await choose(dets[1], t); for (const d of dets) await d.click('[data-act=confirm]'); }
+    }
     if (pub.stage === 'hearing') { log('teisinasi', by(pub.suspect).who); await shot(by(pub.suspect), '17-hearing-suspect' + pub.round); await host.screenshot({ path: `${OUT}/18-hearing-host${pub.round}.png`, fullPage: true }); await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'verdict') { const d = pub.round === 1 ? 'free' : 'jail', o = d === 'free' ? 'jail' : 'free'; await shot(det, '19-verdict'); for (const p of A(P)) if (p.uid !== pub.suspect) await p.click(`[data-t=${p === det ? d : o}]`); }
+    if (pub.stage === 'verdict') { const d = pub.round === 1 ? 'free' : 'jail', o = d === 'free' ? 'jail' : 'free'; await shot(det, '19-verdict'); for (const p of A(P)) if (p.uid !== pub.suspect) await p.click(`[data-t=${dets.includes(p) ? d : o}]`); }
     if (pub.stage === 'verdictResult') { log(pub.news.uid ? 'uždarytas ' + by(pub.news.uid).who : 'paleistas'); assert.equal(!!pub.news.uid, pub.round !== 1); await shot(P[1], '20-verdict-result' + pub.round); }
     if (pub.stage === 'dawn') { log('rytas', pub.round, pub.news.uid ? 'žuvo ' + by(pub.news.uid).who : 'niekas'); await shot(P[1], '12-dawn' + pub.round); }
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
