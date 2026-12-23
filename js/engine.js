@@ -23,10 +23,10 @@ export const SECONDS = {
   mafia: 75, mafiaClose: 4,
   doctor: 45, doctorClose: 4,
   detective: 45, detectiveResult: 6, detectiveClose: 4,
-  dawn: 9, lastWord: 30, day: 180, vote: null, voteResult: 16, defend: 30, over: null,
+  dawn: 9, lastWord: 30, day: 180, vote: null, voteResult: 10, defend: 30, over: null,
 };
 // Tiek ilgiau rodomas rytas ir balsavimo rezultatas, kai yra mirties istorija, kad visi spėtų perskaityti.
-export const STORY_SECONDS = 7;
+export const STORY_SECONDS = { dawn: 7, voteResult: 4 };
 
 // Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
 export const suggested = n => ({ mafia: n <= 6 ? 1 : n <= 9 ? 2 : 3, doctor: 1, detective: 1 });
@@ -73,7 +73,7 @@ export const aliveWith = (s, role) => s.alive.filter(u => s.roles[u] === role);
 export const stageKey = s => `${s.id}-${s.seq}`;
 
 function enter(s, stage, now, voice = null, extra = {}) {
-  const sec = SECONDS[stage] && SECONDS[stage] + (extra.news?.uid ? STORY_SECONDS : 0);
+  const sec = SECONDS[stage] && SECONDS[stage] + (extra.news?.uid ? STORY_SECONDS[stage] : 0);
   return { ...s, skipAt: null, speaker: null, ...extra, stage, voice, seq: s.seq + 1, endsAt: sec ? now + sec * 1000 : null };
 }
 
