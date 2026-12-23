@@ -6,13 +6,14 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Žais apie 7 suaugę žmonės, maišyti iPhone ir Android, kiekvienas savo telefonu, visi viename kambaryje.
 - Be App Store ir Google Play: puslapis per GitHub Pages, ryšys per Firebase (Realtime Database ir anoniminis prisijungimas). Firebase Hosting nenaudojamas.
 - Naktis klasikinė: visi užsimerkia, vedėjo balsas vaidmenis kelia paeiliui, kad mafija galėtų tartis ženklais. Siūlytas variantas „visi spaudžia vienu metu“ atmestas.
-- Iškritusiojo vaidmuo atskleidžiamas. Iškritusio daktaro ar detektyvo vedėjas nebekviečia.
-- Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o visi balsuoja, ar jį paleisti, ar uždaryti (iškrenta). Lemia dauguma, per lygiąsias – detektyvo balsas.
+- Vaidmenys visada slepiami iki partijos pabaigos (jungiklis tam svarstytas ir atmestas), bendrininkus mato tik mafija. Iškritusį daktarą ar detektyvą vedėjas vis tiek kviečia ir laukia 8–20 s, o vaidmuo į `public` nesiunčiamas.
+- Detektyvas klasikinis: naktį patikrina žaidėją ir pamato „mafija“ arba „ne mafija“ (ne tikslų vaidmenį). Ryte apie tai nieko nerodoma. Buvo išbandytas viešas rytinis teisinimasis, bet jis išduodavo, ar detektyvas gyvas, todėl išimtas.
+- Septyniems: 2 mafijos, 1 detektyvas, 1 daktaras. Du daktarai atmesti, nes pakaitomis saugotų prisipažinusį detektyvą.
 - Mafijos susipažinimo nėra: bendrininkai matomi vaidmens kortelėje. Mafija žudo jau nuo pirmos nakties (jungiklis tam svarstytas ir atmestas).
 - Mažiausiai 4 žaidėjai. Dieną galima balsuoti „už nieką“.
 - Vedėjo balsas nesako „pažiūrėkite į telefonus“; rytas pradedamas „Visi atsikelia“.
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
-- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai naktį turi sutarti, o per lygiąsias lemia jų dauguma; keli daktarai saugo atskirai (šias dalis pridėjo Claude).
+- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai tikrina, o keli daktarai saugo atskirai (šias dalis pridėjo Claude).
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai. Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
