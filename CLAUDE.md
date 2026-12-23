@@ -7,9 +7,11 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Be App Store ir Google Play: puslapis per GitHub Pages, ryšys per Firebase (Realtime Database ir anoniminis prisijungimas). Firebase Hosting nenaudojamas.
 - Naktis klasikinė: visi užsimerkia, vedėjo balsas vaidmenis kelia paeiliui, kad mafija galėtų tartis ženklais. Siūlytas variantas „visi spaudžia vienu metu“ atmestas.
 - Iškritusiojo vaidmuo atskleidžiamas. Iškritusio daktaro ar detektyvo vedėjas nebekviečia.
-- Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o detektyvas jį paleidžia arba uždaro (iškrenta). Kad detektyvas liktų slaptas, sprendimo mygtukus spaudžia visi, bet lemia tik jo pasirinkimas (šią dalį pridėjo Claude).
+- Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o visi balsuoja, ar jį paleisti, ar uždaryti (iškrenta). Lemia dauguma, per lygiąsias – detektyvo balsas.
+- Mažiausiai 4 žaidėjai. Dieną galima balsuoti „už nieką“.
+- Vedėjo balsas nesako „pažiūrėkite į telefonus“; rytas pradedamas „Visi atsikelia“.
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
-- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai naktį turi sutarti, o sprendžia dauguma; keli daktarai saugo atskirai (šias dalis pridėjo Claude).
+- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai naktį turi sutarti, o per lygiąsias lemia jų dauguma; keli daktarai saugo atskirai (šias dalis pridėjo Claude).
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai. Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
@@ -24,6 +26,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 Pirma patikrink, kas iš to jau padaryta, ir pažymėk čia.
 
 ## Svarbu keičiant kodą
+- GitHub Pages leidžia naršyklei failus laikyti 10 min. Todėl `index.html` prieš paleisdamas juos patikrina iš naujo (naują js failą įrašyk į sąrašą), o pakeitus etapus ar ekranus reikia padidinti `VERSION` faile `js/engine.js`. Senas kodas nepažįstamą etapą rodo kaip „Užsimerk“.
 - Telefono ekranas neturi išduoti vaidmens: visų „užsimerk“ ekranai vienodi, vaidmens kortelė visiems vienos spalvos ir matoma tik laikant pirštą.
 - Slapti duomenys rašomi tik į `secret/{uid}`. Pakeitus `database.rules.json`, taisykles reikia iš naujo įkelti Firebase konsolėje, o `npm run e2e` tikrina, ar nepavyksta sukčiauti.
 - Emuliatoriuje duomenų bazės vardas turi baigtis `-default-rtdb`, kitaip taisyklės netaikomos ir testas klaidingai viską leidžia.
