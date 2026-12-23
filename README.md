@@ -38,8 +38,9 @@ Repozitorijoje: *Settings* → *Pages* → *Deploy from a branch* → `main`, `/
 - `js/host.js` – vedėjas, veikia tik kūrėjo telefone
 - `js/net.js` – Firebase ryšys, `js/app.js` – ekranai, `js/voice.js` – balsas
 - `audio/` – vedėjo frazės. Galima pakeisti savo įrašais tais pačiais failų pavadinimais.
+- `tools/` – testas, balso generavimas ir bibliotekos surinkimas
 - `vendor/lib.js` – Firebase SDK ir `qrcode-generator` viename faile
 
-Testai: `npm test`
+Testai: `npm test` (taisyklės), `npm run e2e` (visa partija 7 naršyklėse)
 
 Vedėjo balsas sugeneruotas dirbtinio intelekto: Piper balsas „lt_LT-reginute1-medium“, sukurtas iš Vilniaus universiteto LIEPA garsyno (CC BY 4.0). Šriftas: Sofia Sans (SIL OFL). Firebase SDK: Apache 2.0, qrcode-generator: MIT.
