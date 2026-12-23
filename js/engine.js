@@ -1,13 +1,16 @@
 // Žaidimo taisyklės. Grynos funkcijos be tinklo ir ekrano, kad būtų lengva testuoti.
 // Variklį suka lobby kūrėjo telefonas.
 
-export const MIN_PLAYERS = 5;
+// Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
+export const VERSION = 2;
+
+export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
 
 export const ROLES = {
   mafia: { name: 'Mafija', team: 'mafia', help: 'Naktį kartu su bendrininkais renkiesi auką. Dieną neišsiduok.' },
   doctor: { name: 'Daktaras', team: 'town', help: 'Naktį saugai vieną žaidėją. Gali saugoti save, bet ne tą patį žmogų dvi naktis iš eilės.' },
-  detective: { name: 'Detektyvas', team: 'town', help: 'Naktį gali įtarti vieną žaidėją. Ryte jis turės pasiteisinti, o tu nuspręsi: paleisti jį ar uždaryti.' },
+  detective: { name: 'Detektyvas', team: 'town', help: 'Naktį pasirink, ką įtari. Ryte tas žaidėjas bus ištardytas ir turės pasiteisinti, o visi balsuos, ar jis įtikino. Jei balsų bus po lygiai, lems tavo balsas.' },
   town: { name: 'Miestietis', team: 'town', help: 'Ypatingų galių neturi. Dieną diskutuok ir balsuok, kad rastum mafiją.' },
 };
 
@@ -76,7 +79,6 @@ export function actors(s) {
     case 'mafia': return aliveWith(s, 'mafia');
     case 'doctor': return aliveWith(s, 'doctor');
     case 'detective': return aliveWith(s, 'detective');
-    // Spaudžia visi, kad niekas nesuprastų, kas detektyvas. Lemia tik jo pasirinkimas.
     case 'verdict': return s.alive.filter(u => u !== s.suspect);
     default: return [];
   }
@@ -88,7 +90,7 @@ export function targets(s, uid) {
     case 'doctor': return s.alive.filter(u => u !== s.lastSaved[uid]); // kiekvienas daktaras saugo atskirai
     case 'detective': return [...s.alive.filter(u => s.roles[u] !== 'detective'), 'none'];
     case 'verdict': return ['free', 'jail'];
-    case 'vote': return (s.vote?.candidates || s.alive).filter(u => u !== uid);
+    case 'vote': return [...(s.vote?.candidates || s.alive).filter(u => u !== uid), 'none'];
     default: return [];
   }
 }
@@ -146,9 +148,11 @@ function afterDawn(s, now) {
 }
 
 function judge(s, choices, now) {
-  const votes = aliveWith(s, 'detective').map(u => choices[u]), count = v => votes.filter(x => x === v).length;
-  const out = count('jail') > count('free') ? s.suspect : null; // nenusprendė ar nesutarė – paleidžiamas
-  return enter(out ? kill(s, out, 'jail') : s, 'verdictResult', now, out ? 'jailed' : 'freed', { news: { type: 'verdict', uid: out } });
+  const count = (votes, v) => votes.filter(x => x === v).length, lead = votes => count(votes, 'jail') - count(votes, 'free');
+  const all = Object.values(choices), detectives = aliveWith(s, 'detective').map(u => choices[u]);
+  // Lemia dauguma, per lygiąsias – detektyvai. Jei ir jie nenusprendė, žaidėjas paleidžiamas.
+  const out = (lead(all) || lead(detectives)) > 0 ? s.suspect : null;
+  return enter(out ? kill(s, out, 'jail') : s, 'verdictResult', now, out ? 'jailed' : 'freed', { news: { type: 'verdict', uid: out, jail: count(all, 'jail'), free: count(all, 'free') } });
 }
 
 const startVote = (s, now, candidates = null) =>
@@ -157,11 +161,12 @@ const startVote = (s, now, candidates = null) =>
 function countVotes(s, ballots, now) {
   const tally = {};
   for (const t of Object.values(ballots)) tally[t] = (tally[t] || 0) + 1;
-  const top = Math.max(0, ...Object.values(tally));
-  const leaders = s.order.filter(u => top && tally[u] === top);
+  const { none = 0, ...votes } = tally, top = Math.max(0, ...Object.values(votes));
+  const skip = none > 0 && none >= top; // „už nieką“ surinko bent tiek pat, kiek pirmaujantis
+  const leaders = s.order.filter(u => top && !skip && votes[u] === top);
   const tie = leaders.length > 1 && !s.vote.candidates;
   const out = leaders.length === 1 ? leaders[0] : null;
-  const news = { type: 'vote', uid: out, ballots, tie: tie ? leaders : null };
+  const news = { type: 'vote', uid: out, ballots, tie: tie ? leaders : null, skip };
   return enter(out ? kill(s, out, 'vote') : s, 'voteResult', now, out ? 'voteOut' : tie ? null : 'voteNone', { news });
 }
 
@@ -231,7 +236,7 @@ export function command(s, cmd, acts, now) {
 export function publicView(s, acts) {
   const who = actors(s), open = ['roles', 'verdict', 'vote'].includes(s.stage);
   return {
-    key: stageKey(s), stage: s.stage, round: s.round, endsAt: s.endsAt, order: s.order,
+    v: VERSION, key: stageKey(s), stage: s.stage, round: s.round, endsAt: s.endsAt, order: s.order,
     alive: s.alive, dead: s.dead, news: s.news, winner: s.winner, suspect: s.suspect, counts: s.counts,
     candidates: s.stage === 'vote' ? s.vote.candidates : null,
     // Naktį skaičiaus nerodom: jis išduotų, kad kažkas dar renkasi.
