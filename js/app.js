@@ -60,7 +60,7 @@ function home() {
   if (linkCode) return ['poster', `<h1 class="logo">Mafija</h1><form class="stack push" data-form="join">${err}
       ${nameField}<input type="hidden" name="code" value="${esc(linkCode)}">
       <button ${dis}>Prisijungti prie ${esc(linkCode)}</button></form><a class="soft" href="./">Kurti savo žaidimą</a>`];
-  return ['poster', `<h1 class="logo">Mafija</h1><p>Telefonas atstoja vedėją. Reikia ${MIN_PLAYERS}–${MAX_PLAYERS} žaidėjų ir interneto.</p>
+  return ['poster', `<h1 class="logo">Mafija</h1>
     <form class="stack push" data-form="any">${err}${nameField}
       <button name="go" value="create" ${dis}>Kurti žaidimą</button><hr>
       <label>Žaidimo kodas<input class="codein" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
