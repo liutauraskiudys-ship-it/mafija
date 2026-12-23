@@ -13,9 +13,9 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 
 ## Būsena (2026-12-23)
 - [x] Žaidimas parašytas, `npm test` ir visos partijos testas (`npm run e2e`) praeina.
-- [ ] Firebase projektas: duomenų bazė, taisyklės iš `database.rules.json`, Anonymous prisijungimas.
-- [ ] `js/config.js` užpildytas `firebaseConfig` reikšmėmis (su `databaseURL`).
-- [ ] GitHub Pages įjungtas: `main`, `/ (root)`. Adresas: https://liutauraskiudys-ship-it.github.io/mafija/
+- [x] Firebase projektas `mafija-3194d`: duomenų bazė, taisyklės iš `database.rules.json`, Anonymous prisijungimas.
+- [x] `js/config.js` užpildytas `firebaseConfig` reikšmėmis (su `databaseURL`).
+- [x] GitHub Pages įjungtas: `main`, `/ (root)`. Adresas: https://liutauraskiudys-ship-it.github.io/mafija/
 - [ ] Išbandyta tikruose iPhone ir Android telefonuose. Ypač balsas per iPhone, ekrano užrakinimas ir grįžimas į žaidimą.
 
 Pirma patikrink, kas iš to jau padaryta, ir pažymėk čia.
