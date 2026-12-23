@@ -146,11 +146,9 @@ function game() {
       const n = p.news || {}, out = list(p.dead).find(d => d.uid === n.uid);
       const title = out ? `<div class="out"><p>Išbalsuotas žaidėjas</p><h1>${name(out.uid)}</h1></div>`
         : n.tie ? `<h1>Lygiosios</h1><p>Prieš antrą balsavimą teisinsis: ${list(n.tie).map(name).join(', ')}.</p>` : `<h1>Niekas neiškrito</h1><p>${n.skip ? 'Miestas nusprendė nieko neišvaryti.' : 'Miestas nesutarė.'}</p>`;
-      const by = {};
-      for (const [who, whom] of Object.entries(n.ballots || {})) (by[whom] ??= []).push(who);
-      const rows = Object.entries(by).sort((a, b) => b[1].length - a[1].length);
-      return ['day', `${title}${rows.length ? `<div><h2>Kas už ką balsavo</h2><ul class="tally">${rows.map(([u, who]) => `<li class="${u === n.uid ? 'top' : ''}">
-        <span class="count" aria-label="Balsų: ${who.length}">${who.length}</span><div><p><b>${u === 'none' ? 'Už nieką' : name(u)}</b></p><p>${u === 'none' ? 'Taip balsavo' : 'Šį žaidėją rinko'}: ${who.map(w => name(w) + (w === N.uid ? ' (tu)' : '')).join(', ')}</p></div></li>`).join('')}</ul></div>` : ''}`];
+      const rows = Object.entries(n.tally || {}).sort((a, b) => b[1] - a[1]);
+      return ['day', `${title}${rows.length ? `<div><h2>Balsai</h2><ul class="tally">${rows.map(([u, k]) => `<li class="${u === n.uid ? 'top' : ''}">
+        <span class="count" aria-label="Balsų: ${k}">${k}</span><b>${u === 'none' ? 'Už nieką' : name(u)}${u === N.uid ? ' (tu)' : ''}</b></li>`).join('')}</ul></div>` : ''}`];
     }
     case 'day': return ['day', `<h1>Diskusija</h1>${timer()}${aliveList()}
       <div class="stack push">${alive() ? '' : '<p>Tu iškritai. Klausykis, bet nieko neišduok.</p>'}
@@ -160,7 +158,7 @@ function game() {
       if (!alive()) return ['day', `<h1>Balsuojama</h1><p>Tu iškritai, todėl nebalsuoji.</p>${wait}`];
       if (sent) return ['day', `<h1>Balsas priimtas</h1>${wait}`];
       const can = list(p.candidates || p.alive).filter(u => u !== N.uid).concat('none');
-      return ['day', `<h1>${p.candidates ? 'Balsuok dar kartą' : 'Kas mafija?'}</h1><p>Išrink, ką išvaryti. Kas už ką balsavo, visi pamatys po balsavimo.</p>${picker(can, 'Balsuoti')}`];
+      return ['day', `<h1>${p.candidates ? 'Balsuok dar kartą' : 'Kas mafija?'}</h1><p>Išrink, ką išvaryti.</p>${picker(can, 'Balsuoti')}`];
     }
     case 'over': return [p.winner === 'mafia' ? 'poster' : 'day', `<p>Žaidimas baigtas</p><h1>Laimėjo ${p.winner === 'mafia' ? 'mafija' : 'miestas'}</h1>
       <ul class="people">${list(p.order).map(u => `<li><span>${name(u)}${list(p.alive).includes(u) ? '' : skull}</span><span>${ROLES[p.roles[u]].name}</span></li>`).join('')}</ul>

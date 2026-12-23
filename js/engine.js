@@ -2,7 +2,7 @@
 // Variklį suka lobby kūrėjo telefonas.
 
 // Padidink pakeitęs etapus ar ekranus: telefonas su senesne versija pats persikraus.
-export const VERSION = 7;
+export const VERSION = 8;
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 12;
@@ -161,7 +161,8 @@ function countVotes(s, ballots, now) {
   const leaders = s.order.filter(u => top && !skip && votes[u] === top);
   const tie = leaders.length > 1 && !s.vote.candidates;
   const out = leaders.length === 1 ? leaders[0] : null;
-  const news = { type: 'vote', uid: out, ballots, tie: tie ? leaders : null, skip };
+  // Skelbiamas tik balsų skaičius, o ne kas už ką balsavo.
+  const news = { type: 'vote', uid: out, tally, tie: tie ? leaders : null, skip };
   return enter(out ? kill(s, out, 'vote') : s, 'voteResult', now, out ? 'voteOut' : tie ? 'tie' : 'voteNone', { news });
 }
 
