@@ -10,7 +10,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
   const stale = new Set([6]); // šis telefonas pradeda su įsiminta sena versija
   const mk = async i => {
     const c = await b.newContext({ ...devices[i % 2 ? 'Pixel 7' : 'iPhone 13'] });  c.setDefaultTimeout(8000);
-    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 280)'); r.fulfill({ response: x, body: t }); });
+    await c.route('**/js/engine.js', async r => { const x = await r.fetch(); let t = await x.text(); if (stale.has(i)) t = t.replace(/VERSION = \d+/, 'VERSION = 0'); t = t.replace('now + sec * 1000', 'now + sec * (sec > 20 ? 400 : 280)').replace('pretend() * 1000', 'pretend() * 200'); r.fulfill({ response: x, body: t }); });
     const p = await c.newPage(); p.who = names[i];
     p.on('pageerror', e => errs.push(names[i] + ': ' + e)); p.on('console', m => m.type() === 'error' && errs.push(names[i] + ': ' + m.text()));
     p.on('dialog', d => d.accept()); return p;
@@ -53,30 +53,33 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
     await t('perimti kambarį', () => N.set(N.at(`rooms/${code}/host`), N.uid)); await t('keisti vardą žaidime', () => N.set(N.at(`rooms/${code}/players/${N.uid}/name`), 'X')); return r;
   }, [maf[0].uid, code]).catch(e => String(e)); log(JSON.stringify(cheat)); errs.length = 0;
   // kortelė
-  const h = maf[0].locator('[data-hold]'); await shot(maf[0], '04-role-hidden'); const bb = await h.boundingBox(); await maf[0].mouse.move(bb.x + 50, bb.y + 50); await maf[0].mouse.down(); await maf[0].waitForSelector('.hold.open'); await shot(maf[0], '05-role-shown'); await maf[0].mouse.up(); assert(!(await maf[0].locator('.hold.open').count()));
+  const h = maf[0].locator('[data-hold]'); await shot(maf[0], '04-role-hidden'); const bb = await h.boundingBox(); await maf[0].mouse.move(bb.x + 50, bb.y + 50); await maf[0].mouse.down(); await maf[0].waitForSelector('.hold.open'); await shot(maf[0], '05-role-shown'); await maf[0].mouse.up(); assert(!(await maf[0].locator('.hold.open').count())); for (const p of P) assert.deepEqual(list(S[P.indexOf(p)].sec.mates), p.role === 'mafia' ? maf.filter(x => x !== p).map(x => x.uid) : []);
   await Promise.all(P.map(p => p.click('[data-act=ok]')));
-  const seen = []; let cur = '', target, reloaded = false, victim2; const done = new Set();
+  const seen = []; let cur = '', checked, target, reloaded = false, victim2; const done = new Set();
   const choose = async (p, u) => { await p.click(`[data-uid="${u}"]`); };
   while (Date.now() - t0 < 100000) {
     const { pub } = await st(P[1]); if (!pub) break; if (pub.key === cur) { await new Promise(r => setTimeout(r, 120)); continue; }
     cur = pub.key; seen.push(pub.stage); const al = pub.alive, A = l => l.filter(p => al.includes(p.uid)); await new Promise(r => setTimeout(r, 250));
+    if (pub.stage !== 'over') { assert(!JSON.stringify(pub.dead || '').includes('role')); for (const p of P) assert(!(await p.textContent('#app')).includes('Vaidmuo:')); }
     if (pub.stage === 'sleep' && pub.round === 1) await shot(P[2], '06-sleep');
     if (pub.stage === 'mafia') { target = A(town)[0]?.uid || A([doc, det])[0].uid; const m = A(maf); await choose(m[0], target); if (m[1]) { await m[1].waitForSelector('.picks small'); await shot(m[1], '08-mafia'); await shot(town[0], '09-town-night'); await choose(m[1], target); await m[1].click('[data-act=confirm]'); } await m[0].click('[data-act=confirm]'); }
-    if (pub.stage === 'doctor') { const { sec } = await st(doc); await shot(doc, '10-doctor'); await choose(doc, list(sec.targets)[pub.round === 1 ? list(sec.targets).indexOf(target) : 0]); await doc.click('[data-act=confirm]'); }
+    if (pub.stage === 'doctor' && !al.includes(doc.uid)) { log('kviečiamas iškritęs daktaras'); assert((await doc.textContent('#app')).includes('Tu iškritai')); }
+    else if (pub.stage === 'doctor') { const { sec } = await st(doc); await shot(doc, '10-doctor'); await choose(doc, list(sec.targets)[pub.round === 1 ? list(sec.targets).indexOf(target) : 0]); await doc.click('[data-act=confirm]'); }
     if (pub.stage === 'detective') {
-      if (pub.round === 2) for (const d of dets) await d.click('[data-t=none]');
-      else { const t = (pub.round === 1 ? maf[0] : maf[1]).uid; await choose(det, t); await dets[1].waitForSelector('.picks small'); await shot(dets[1], '11-detective'); await choose(dets[1], t); for (const d of dets) await d.click('[data-act=confirm]'); }
+      const t = [maf[0], doc, maf[1]].map(p => p.uid)[pub.round - 1]; checked = al.includes(t) ? t : list((await st(det)).sec.targets)[0];
+      for (const d of dets) { const can = list((await st(d)).sec.targets); if (d === det) await shot(d, '11-detective' + pub.round); d.checked = can.includes(checked) ? checked : can[0]; await choose(d, d.checked); await d.click('[data-act=confirm]'); }
     }
-    if (pub.stage === 'hearing') { log('teisinasi', by(pub.suspect).who); for (const p of P) assert(!(await p.textContent('#app')).includes('Užsimerk'), p.who + ' liko ties „Užsimerk“'); await shot(by(pub.suspect), '17-hearing-suspect' + pub.round); await host.screenshot({ path: `${OUT}/18-hearing-host${pub.round}.png`, fullPage: true }); await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'verdict') { await shot(det, '19-verdict'); for (const p of A(P)) if (p.uid !== pub.suspect) await p.click(`[data-t=${dets.includes(p) ? 'jail' : 'free'}]`); }
-    if (pub.stage === 'verdictResult') { log(pub.news.uid ? 'uždarytas ' + by(pub.news.uid).who : 'paleistas'); assert.equal(!!pub.news.uid, pub.round !== 1); await shot(P[1], '20-verdict-result' + pub.round); }
+    if (pub.stage === 'detectiveResult') {
+      for (const d of dets) { const answer = by(d.checked).role === 'mafia' ? 'Mafija' : 'Ne mafija'; log(d.who, 'patikrino:', by(d.checked).who, answer); assert.equal(await d.textContent('#app h1'), answer); } await shot(det, '17-result' + pub.round);
+      for (const p of P) if (!dets.includes(p)) assert(/Užsimerk|Tu iškritai/.test(await p.textContent('#app h1')), p.who + ' mato per daug');
+    }
     if (pub.stage === 'dawn') { log('rytas', pub.round, pub.news.uid ? 'žuvo ' + by(pub.news.uid).who : 'niekas'); await shot(P[1], '12-dawn' + pub.round); }
     if (pub.stage === 'day') { assert(!(await P[1].locator('[data-hold]').count())); await P[1].screenshot({ path: `${OUT}/13-day${pub.round}.png`, fullPage: true }); if (pub.round === 2 && !reloaded) { reloaded = true; await host.reload(); await host.waitForSelector('[data-cmd=next]'); log('vedėjas perkrautas ir grįžo'); await host.click('[data-cmd=minute]'); } await host.click('[data-cmd=next]'); }
-    if (pub.stage === 'vote') { const out = pub.round === 1 ? town[town.length - 1].uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
+    if (pub.stage === 'vote') { const out = pub.round === 1 ? doc.uid : A(maf)[0].uid; const other = al.find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det && pub.round === 1 ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
     if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round);
     if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); assert.equal(await host.locator('.people [aria-label=Iškrito]').count(), P.length - al.length); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
-  log(seen.join(' '));
+  log(seen.join(' ')); assert.equal(seen.filter(x => x === 'doctor').length, 3);
   await host.click('[data-act=again]'); await P[2].waitForSelector('.code'); log('grįžta į lobby');
   await P[2].click('[data-act=leave]'); await host.waitForFunction(() => document.querySelectorAll('.people li').length === 6);
   await host.click('[data-act=kick]'); await host.waitForFunction(() => document.querySelectorAll('.people li').length === 5);
