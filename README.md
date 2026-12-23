@@ -4,6 +4,8 @@ Lietuviškas mafijos žaidimas šeimai. Kiekvienas žaidžia savo telefonu (iPho
 
 ## Taisyklės
 
+Kiek bus mafijos, daktarų ir detektyvų, prieš partiją nustato kūrėjas. Daktarų ir detektyvų gali ir nebūti, o mafijos turi būti bent vienas ir mažiau nei kitų. Visi likę žaidėjai yra miestiečiai. Siūlomas skaičius:
+
 | Žaidėjų | Mafija | Daktaras | Detektyvas | Miestiečiai |
 |---|---|---|---|---|
 | 5–6 | 1 | 1 | 1 | 2–3 |
@@ -12,8 +14,8 @@ Lietuviškas mafijos žaidimas šeimai. Kiekvienas žaidžia savo telefonu (iPho
 
 - **Pirma naktis:** mafija susipažįsta, detektyvas gali ką nors įtarti, niekas nežūsta.
 - **Kitos naktys:** mafija renkasi auką, daktaras saugo, detektyvas gali ką nors įtarti. Mafijos nariai turi patvirtinti tą patį žaidėją, kitaip niekas nežūsta.
-- **Daktaras** gali saugoti save, bet ne tą patį žmogų dvi naktis iš eilės.
-- **Detektyvas** nesužino, kas mafija. Naktį jis gali įtarti vieną žaidėją (arba nieko). Ryte įtariamasis per minutę turi pasiteisinti, kas jis yra. Tada detektyvas nusprendžia: įtikino ir paleidžiamas, arba įtartinas, uždaromas ir iškrenta. Mygtukus spaudžia visi, kad detektyvas liktų slaptas, bet lemia tik jo pasirinkimas. Jei naktį žuvo įtariamasis arba detektyvas, teisinimosi nėra.
+- **Daktaras** gali saugoti save, bet ne tą patį žmogų dvi naktis iš eilės. Keli daktarai saugo atskirai.
+- **Detektyvas** nesužino, kas mafija. Naktį jis gali įtarti vieną žaidėją (arba nieko). Ryte įtariamasis per minutę turi pasiteisinti, kas jis yra. Tada detektyvas nusprendžia: įtikino ir paleidžiamas, arba įtartinas, uždaromas ir iškrenta. Mygtukus spaudžia visi, kad detektyvas liktų slaptas, bet lemia tik jo pasirinkimas. Keli detektyvai naktį turi patvirtinti tą patį žaidėją, o ryte lemia jų dauguma (per lygiąsias paleidžiama). Jei naktį žuvo įtariamasis arba detektyvas, teisinimosi nėra.
 - **Savo vaidmenį** pamatyti galima tik partijos pradžioje.
 - **Diena:** 3 minutės diskusijai, tada balsavimas. Per lygiąsias balsuojama dar kartą, per antras lygiąsias niekas neiškrenta.
 - **Iškritusiojo vaidmuo** parodomas visiems. Iškritusio daktaro ar detektyvo vedėjas naktį nebekviečia.
@@ -36,7 +38,7 @@ Repozitorijoje: *Settings* → *Pages* → *Deploy from a branch* → `main`, `/
 
 ## Kodas
 
-- `js/engine.js` – taisyklės ir etapų trukmės (`SECONDS`), vaidmenys (`ROLES`, `roleSet`)
+- `js/engine.js` – taisyklės ir etapų trukmės (`SECONDS`), vaidmenys (`ROLES`, `suggested`, `roleProblem`)
 - `js/host.js` – vedėjas, veikia tik kūrėjo telefone
 - `js/net.js` – Firebase ryšys, `js/app.js` – ekranai, `js/voice.js` – balsas
 - `audio/` – vedėjo frazės. Galima pakeisti savo įrašais tais pačiais failų pavadinimais.

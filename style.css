@@ -57,6 +57,15 @@ hr { border: 0; border-top: 2px solid var(--line); }
 .tally .count { flex: none; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 6px; background: var(--card); font-size: 26px; font-weight: 800; }
 .tally .top .count { background: var(--red); color: #fff; }
 
+.roles { list-style: none; padding: 0; margin-top: 6px; border-top: 2px solid var(--line); }
+.roles li { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.roles li > span { flex: 1; font-weight: 700; }
+.roles small { display: block; font-weight: 500; font-size: 15px; color: var(--soft); }
+.roles b { width: 40px; text-align: center; font-size: 24px; font-variant-numeric: tabular-nums; }
+.roles li:last-child b { margin-right: 56px; }
+.step { width: 48px; min-height: 48px; padding: 0; font-size: 26px; line-height: 1; }
+button small { display: block; font-weight: 500; font-size: 15px; }
+
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .picks button { background: var(--card); color: var(--fg); border-color: var(--line); min-height: 68px; padding: 8px 12px; text-align: left; overflow-wrap: anywhere; line-height: 1.2; }
 .picks button[aria-pressed=true] { background: var(--red); border-color: var(--red); color: #fff; }

@@ -9,6 +9,7 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Iškritusiojo vaidmuo atskleidžiamas. Iškritusio daktaro ar detektyvo vedėjas nebekviečia.
 - Detektyvas nesužino, kas mafija: naktį gali įtarti žaidėją, ryte šis teisinasi, o detektyvas jį paleidžia arba uždaro (iškrenta). Kad detektyvas liktų slaptas, sprendimo mygtukus spaudžia visi, bet lemia tik jo pasirinkimas (šią dalį pridėjo Claude).
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
+- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai naktį turi sutarti, o sprendžia dauguma; keli daktarai saugo atskirai (šias dalis pridėjo Claude).
 - Kol kas tik mafija, daktaras, detektyvas ir miestiečiai. Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
@@ -27,7 +28,7 @@ Pirma patikrink, kas iš to jau padaryta, ir pažymėk čia.
 - Slapti duomenys rašomi tik į `secret/{uid}`. Pakeitus `database.rules.json`, taisykles reikia iš naujo įkelti Firebase konsolėje, o `npm run e2e` tikrina, ar nepavyksta sukčiauti.
 - Emuliatoriuje duomenų bazės vardas turi baigtis `-default-rtdb`, kitaip taisyklės netaikomos ir testas klaidingai viską leidžia.
 - Žaidimą suka lobby kūrėjo telefonas (`js/host.js`). Jam atsijungus partija laukia.
-- Naujam vaidmeniui reikia: `ROLES`, `roleSet`, `SECONDS`, `actors`, `targets`, `nightOrder` ir `advance` faile `js/engine.js`, ekrano `js/app.js`, frazės `js/voice.js` ir `audio/`, testų.
+- Naujam vaidmeniui reikia: `ROLES`, `suggested`, `roleSet`, `roleProblem`, `SECONDS`, `actors`, `targets`, `nightOrder` ir `advance` faile `js/engine.js`, ekrano `js/app.js`, frazės `js/voice.js` ir `audio/`, testų.
 - Puslapis be kompiliavimo. `vendor/lib.js` perkuriamas su `npm run vendor`.
 
 ## Testams kompiuteryje
