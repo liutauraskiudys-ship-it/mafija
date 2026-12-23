@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../js/engine.js';
+import { STORIES } from '../js/stories.js';
 
 const ids = n => Array.from({ length: n }, (_, i) => 'p' + i);
 const C = t => ({ t, c: true });
@@ -243,4 +244,28 @@ test('5000 atsitiktinių partijų visada baigiasi teisingai', () => {
     assert.equal(E.winnerOf(s), s.winner); wins[s.winner]++;
   }
   assert.ok(wins.town && wins.mafia);
+});
+
+test('mirties istorijos tinka bet kuriam žaidėjui ir spėjamos perskaityti', () => {
+  const every = [...STORIES.night, ...STORIES.vote];
+  assert.equal(new Set(every).size, every.length);
+  for (const t of every) {
+    assert.ok(t.length <= 160, `per ilga (${t.length}): ${t}`);
+    assert.ok(!/daktar|detektyv|miestiet|nekalt|kaltė/i.test(t), 'užsimena apie vaidmenį: ' + t);
+  }
+});
+
+test('mirties istorija ta pati visiems ir nesikartoja, kol neparodytos visos', () => {
+  const seen = { night: [], vote: [] }; let tales = {};
+  for (let g = 0; g < 24; g++) {
+    let s = E.startGame(ids(7), 0, undefined, undefined, tales);
+    s = until({ ...s, roles: game(seven).roles }, 'mafia');
+    s = until(E.step(s, all(s, 'p4'), 0), 'dawn');
+    s = until(s, 'vote'); s = E.step(s, all(s, u => (u === 'p5' ? 'p6' : 'p5')), 0);
+    assert.equal(s.stage, 'voteResult'); assert.equal(s.endsAt, (E.SECONDS.voteResult + E.STORY_SECONDS) * 1000);
+    const pub = E.publicView(s, {}); assert.ok(!('tales' in pub));
+    for (const d of pub.dead) { assert.ok(STORIES[d.how][d.story]); seen[d.how].push(d.story); }
+    tales = JSON.parse(JSON.stringify(s.tales));
+  }
+  for (const how of ['night', 'vote']) assert.equal(new Set(seen[how]).size, STORIES[how].length);
 });
