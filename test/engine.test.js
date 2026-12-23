@@ -90,6 +90,7 @@ test('balsavimas: dauguma, lygiosios, pakartotinės lygiosios', () => {
   let s = until(game(seven), 'vote');
   let r = E.step(s, all(s, u => (u === 'p0' ? 'p1' : 'p0')), 0);
   assert.equal(r.news.uid, 'p0'); assert.equal(r.dead[0].role, 'mafia');
+  assert.deepEqual(r.news.tally, { p0: 6, p1: 1 }); assert.ok(!('ballots' in E.publicView(r, {}).news), 'kas už ką balsavo, neskelbiama');
   const tie = { p0: C('p4'), p1: C('p4'), p2: C('p4'), p3: C('p0'), p4: C('p0'), p5: C('p0'), p6: C('p5') };
   r = E.step(s, tie, 0);
   assert.deepEqual(r.news.tie, ['p0', 'p4']); assert.equal(r.alive.length, 7);
