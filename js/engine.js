@@ -17,11 +17,11 @@ export const ROLES = {
 // Kiek sekundžių trunka kiekvienas etapas. null: laukiama žaidėjų.
 // Trumpi etapai turi būti ilgesni už savo balso įrašą (1,5–4 s), kad frazė nenutrūktų.
 export const SECONDS = {
-  roles: null, sleep: 4,
-  mafia: 75, mafiaClose: 3,
-  doctor: 45, doctorClose: 3,
-  detective: 45, detectiveClose: 3,
-  dawn: 6, hearing: 60, verdict: null, verdictResult: 7, day: 180, vote: null, voteResult: 12, over: null,
+  roles: null, sleep: 6,
+  mafia: 75, mafiaClose: 4,
+  doctor: 45, doctorClose: 4,
+  detective: 45, detectiveClose: 4,
+  dawn: 9, hearing: 60, verdict: null, verdictResult: 10, day: 180, vote: null, voteResult: 16, over: null,
 };
 
 // Siūlomas vaidmenų skaičius. Kūrėjas gali nustatyti savo, miestiečiai visada yra likę žaidėjai.
