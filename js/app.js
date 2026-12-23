@@ -44,13 +44,14 @@ function roleCard() {
 
 function picker(targets, confirm, marks = {}) {
   return `<div class="picks">${targets.map(u => `<button type="button" data-act="pick" data-uid="${esc(u)}" aria-pressed="${pick === u}">
-      ${name(u)}${u === N.uid ? ' (tu)' : ''}${marks[u] ? `<small>${marks[u]}</small>` : ''}</button>`).join('')}</div>
+      ${u === 'none' ? 'Už nieką' : name(u)}${u === N.uid ? ' (tu)' : ''}${marks[u] ? `<small>${marks[u]}</small>` : ''}</button>`).join('')}</div>
     ${btn('confirm', confirm, 'push', pick ? '' : 'disabled')}`;
 }
 
+const skull = ' <span role="img" aria-label="Iškrito">💀</span>';
 const aliveList = () => `<ul class="people">${list(room.pub.order).map(u => {
   const d = list(room.pub.dead).find(x => x.uid === u);
-  return `<li class="${d ? 'gone' : ''}"><span>${name(u)}${u === N.uid ? ' (tu)' : ''}</span>${d ? roleName(d.role) : ''}</li>`;
+  return `<li><span>${name(u)}${u === N.uid ? ' (tu)' : ''}${d ? skull : ''}</span>${d ? roleName(d.role) : ''}</li>`;
 }).join('')}</ul>`;
 
 // ——— Ekranai: grąžina [nuotaika, html] ———
@@ -167,12 +168,11 @@ function game() {
       const wait = `<p class="soft push">Balsavo ${p.done || 0} iš ${p.need}.</p>${isHost() && (sent || !alive()) ? control('next', 'Baigti nelaukiant kitų') : ''}`;
       if (!alive()) return ['day', `<h1>Balsuojama</h1><p>Tu iškritai, todėl nebalsuoji.</p>${wait}`];
       if (sent) return ['day', `<h1>Balsas priimtas</h1>${wait}`];
-      const can = list(p.candidates || p.alive).filter(u => u !== N.uid);
-      return ['day', `<h1>${p.candidates ? 'Balsuok dar kartą' : 'Kas mafija?'}</h1><p>Išrink, ką išvaryti. Kas už ką balsavo, visi pamatys po balsavimo.</p>${picker(can, 'Balsuoti')}
-        ${btn('choose', 'Už nieką nebalsuoti', 'ghost', 'data-t="none"')}`];
+      const can = list(p.candidates || p.alive).filter(u => u !== N.uid).concat('none');
+      return ['day', `<h1>${p.candidates ? 'Balsuok dar kartą' : 'Kas mafija?'}</h1><p>Išrink, ką išvaryti. Kas už ką balsavo, visi pamatys po balsavimo.</p>${picker(can, 'Balsuoti')}`];
     }
     case 'over': return [p.winner === 'mafia' ? 'poster' : 'day', `<p>Žaidimas baigtas</p><h1>Laimėjo ${p.winner === 'mafia' ? 'mafija' : 'miestas'}</h1>
-      <ul class="people">${list(p.order).map(u => `<li><span>${name(u)}${list(p.alive).includes(u) ? '' : ' <span role="img" aria-label="Iškrito">💀</span>'}</span><span>${ROLES[p.roles[u]].name}</span></li>`).join('')}</ul>
+      <ul class="people">${list(p.order).map(u => `<li><span>${name(u)}${list(p.alive).includes(u) ? '' : skull}</span><span>${ROLES[p.roles[u]].name}</span></li>`).join('')}</ul>
       <div class="stack push">${isHost() ? btn('again', 'Žaisti dar kartą') : '<p>Kūrėjas gali pradėti naują partiją.</p>'}${btn('leave', isHost() ? 'Uždaryti žaidimą' : 'Išeiti', 'link')}</div>`];
     default: return shut(); // sleep ir visi „užsimerkia“ etapai
   }
