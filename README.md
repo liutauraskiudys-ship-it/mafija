@@ -4,9 +4,9 @@ Lietuviškas mafijos žaidimas šeimai. Kiekvienas žaidžia savo telefonu (iPho
 
 ## Taisyklės
 
-Kiek bus mafijos, daktarų ir detektyvų, prieš partiją nustato kūrėjas. Daktarų ir detektyvų gali ir nebūti, o mafijos turi būti bent vienas ir mažiau nei kitų. Visi likę žaidėjai yra miestiečiai. Siūlomas skaičius:
+Kiek bus mafijos, daktarų ir detektyvų, prieš partiją nustato kūrėjas. Daktarų ir detektyvų gali ir nebūti, o mafijos turi būti bent vienas ir mažiau nei kitų. Visi likę žaidėjai yra civiliai. Siūlomas skaičius:
 
-| Žaidėjų | Mafija | Daktaras | Detektyvas | Miestiečiai |
+| Žaidėjų | Mafija | Daktaras | Detektyvas | Civiliai |
 |---|---|---|---|---|
 | 4–6 | 1 | 1 | 1 | 1–3 |
 | 7–9 | 2 | 1 | 1 | 3–5 |

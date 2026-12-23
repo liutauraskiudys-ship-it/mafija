@@ -14,8 +14,8 @@ Lietuviškas mafijos žaidimas šeimai. Su vartotoju bendrauk **lietuviškai** i
 - Mažiausiai 4 žaidėjai. Dieną galima balsuoti „už nieką“.
 - Vedėjo balsas nesako „pažiūrėkite į telefonus“; rytas pradedamas „Visi atsikelia“.
 - Diskusijos metu savo vaidmens pasižiūrėti negalima, tik partijos pradžioje.
-- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), miestiečiai yra likę žaidėjai. Keli detektyvai tikrina, o keli daktarai saugo atskirai (šias dalis pridėjo Claude).
-- Kol kas tik mafija, daktaras, detektyvas ir miestiečiai. Kiti vaidmenys galbūt vėliau.
+- Vaidmenų skaičių nustato kūrėjas laukiamajame (prisimenama jo telefone), civiliai yra likę žaidėjai. Keli detektyvai tikrina, o keli daktarai saugo atskirai (šias dalis pridėjo Claude).
+- Kol kas tik mafija, daktaras, detektyvas ir civiliai (buvo „Miestietis“, vartotojui skambėjo keistai). Kiti vaidmenys galbūt vėliau.
 - Vedėjo balsas: Reginutė (11 iš 12 palygintų), be aido.
 - Vartotojo neprašyta, pridėjo Claude: po balsavimo rodoma, kas už ką balsavo.
 
