@@ -84,6 +84,7 @@ const errs = []; const t0 = Date.now(); const log = (...a) => console.log(((Date
       let k = 0; const two = [doc.uid, maf[0].uid];
       for (const p of P) { await choose(p, p === det ? 'none' : p === doc ? two[1] : p === maf[0] ? two[0] : two[k++ % 2]); await p.click('[data-act=confirm]'); }
     } else if (pub.stage === 'vote') { const out = pub.round === 1 ? doc.uid : A(maf)[0].uid; const other = list(pub.candidates || al).find(u => u !== out); if (pub.round === 1) await shot(P[3], '14-vote'); for (const p of A(P)) { await choose(p, p === det && pub.round === 1 ? 'none' : p.uid === out ? other : out); await p.click('[data-act=confirm]'); } }
+    if (pub.stage === 'voteResult') assert.equal(Object.values(pub.news.tally).reduce((a, b) => a + b), await P[1].locator('.tally .count').allTextContents().then(l => l.reduce((a, b) => a + Number(b), 0)));
     if (pub.stage === 'voteResult') await shot(P[1], '15-voted' + pub.round + (pub.news.tie ? '-lygu' : ''));
     if (pub.stage === 'over') { log('laimėjo', pub.winner); await host.waitForSelector('[data-act=again]'); assert.equal(await host.locator('.people [aria-label=Iškrito]').count(), P.length - al.length); await host.screenshot({ path: OUT + '/16-over.png', fullPage: true }); break; }
   }
