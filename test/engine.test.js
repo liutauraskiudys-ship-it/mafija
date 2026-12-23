@@ -93,11 +93,30 @@ test('balsavimas: dauguma, lygiosios, pakartotinės lygiosios', () => {
   const tie = { p0: C('p4'), p1: C('p4'), p2: C('p4'), p3: C('p0'), p4: C('p0'), p5: C('p0'), p6: C('p5') };
   r = E.step(s, tie, 0);
   assert.deepEqual(r.news.tie, ['p0', 'p4']); assert.equal(r.alive.length, 7);
-  r = until(r, 'vote'); assert.deepEqual(E.targets(r, 'p0'), ['p4', 'none']);
+  for (const [u, voice] of [['p0', 'defend'], ['p4', 'defendNext']]) {
+    r = late(r); assert.deepEqual([r.stage, r.speaker, r.voice], ['defend', u, voice]);
+    assert.equal(E.publicView(r, {}).speaker, u);
+  }
+  assert.equal(E.step(r, { p0: C('ok') }, 0), r, 'baigti gali tik kalbantysis');
+  r = E.step(r, { p4: C('ok') }, 0); assert.deepEqual([r.stage, r.voice, r.speaker], ['vote', 'revote', null]);
+  assert.deepEqual(E.targets(r, 'p0'), ['p4', 'none']);
   assert.equal(E.step(r, { ...tie, p6: C('p5') }, 0).stage, 'vote', 'už ne kandidatą balsuoti negalima');
   r = E.command(r, 'next', { p0: C('p4'), p4: C('p0') }, 0);
   assert.equal(r.news.uid, null); assert.equal(r.news.tie, null);
   assert.equal(late(r).stage, 'sleep');
+});
+
+test('iškritęs žaidėjas taria paskutinį žodį', () => {
+  let s = until(E.step(until(game(seven), 'mafia'), { p0: C('p4'), p1: C('p4') }, 0), 'dawn');
+  s = late(s); assert.deepEqual([s.stage, s.speaker, s.voice], ['lastWord', 'p4', 'lastWord']);
+  assert.ok(!/"role"/.test(JSON.stringify(E.publicView(s, {}))));
+  assert.equal(E.step(s, { p0: C('ok') }, 0), s, 'kitas už jį baigti negali');
+  assert.equal(late(s).stage, 'day'); assert.equal(E.command(s, 'next', {}, 0).stage, 'day');
+  s = E.step(s, { p4: C('ok') }, 0); assert.equal(s.stage, 'day'); assert.equal(s.speaker, null);
+  s = late(E.step(until(s, 'vote'), { p0: C('p5'), p1: C('p5'), p2: C('p5'), p3: C('p5'), p5: C('p0'), p6: C('p5') }, 0));
+  assert.deepEqual([s.stage, s.speaker], ['lastWord', 'p5']); assert.equal(late(s).stage, 'sleep');
+  s = until({ ...game(seven), alive: ['p0', 'p2', 'p3', 'p4'] }, 'vote');
+  s = late(E.step(s, all(s, u => (u === 'p0' ? 'p2' : 'p0')), 0)); assert.equal(s.stage, 'over', 'pasibaigus partijai žodžio nebereikia');
 });
 
 test('detektyvas sužino, ar žaidėjas mafija, o kiti to nemato', () => {
